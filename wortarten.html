@@ -487,7 +487,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   function loadSel() {
     try { var s = JSON.parse(localStorage.getItem(KEY + "-sel")); if (s && s.length) selected = s.filter(listByKey); } catch (e) {}
     try {   // neu dazugekommene Übungen sind automatisch ausgewählt
-      var known = JSON.parse(localStorage.getItem(KEY + "-known")) || [];
+      var known = JSON.parse(localStorage.getItem(KEY + "-known")) || ["u23", "u24", "u25", "u26", "u27", "u28"];
       LISTS.forEach(function (l) { if (selected.length && known.length && known.indexOf(l.key) < 0 && selected.indexOf(l.key) < 0) selected.push(l.key); });
       localStorage.setItem(KEY + "-known", JSON.stringify(LISTS.map(function (l) { return l.key; })));
     } catch (e) {}
