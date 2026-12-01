@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Emils Wortarten-Trainer</title>
+<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-title" content="Wortarten">
+<meta name="theme-color" content="#1d3f6e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout wie die anderen Trainer von Emils Lernseite: Häuschenpapier, schmale Spalte, grosse Tasten. */
+:root {
+  --paper: #f3f7fb;
+  --grid: #cfdcea;
+  --ink: #1d3f6e;
+  --ink-soft: #5b6f8c;
+  --surface: #ffffff;
+  --edge: #b7c7d8;
+  --key: #ffffff;
+  --key-press: #e3ecf5;
+  --primary: #1d3f6e;
+  --on-primary: #ffffff;
+  --right: #1f8a4c;
+  --right-bg: #dff3e6;
+  --wrong: #c8372d;
+  --wrong-bg: #fbe3e0;
+  --hint: #b26a00;
+  --orange: #e8742a;
+  --orange-bg: #fdebdc;
+  --green: #7a9a2a;
+  --green-bg: #eef3dc;
+  --font-display: "Baloo 2", "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14243a; --grid: #223650; --ink: #f3f0e4; --ink-soft: #aebbcf;
+    --surface: #1c3049; --edge: #3b5473; --key: #223a57; --key-press: #2d4a6b;
+    --primary: #f3f0e4; --on-primary: #14243a;
+    --right: #8fe0a8; --right-bg: #23543c; --wrong: #ffa69c; --wrong-bg: #5a3230; --hint: #ffcc70;
+    --orange: #f08a45; --orange-bg: #4a3222; --green: #a6c34f; --green-bg: #33401d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14243a; --grid: #223650; --ink: #f3f0e4; --ink-soft: #aebbcf;
+  --surface: #1c3049; --edge: #3b5473; --key: #223a57; --key-press: #2d4a6b;
+  --primary: #f3f0e4; --on-primary: #14243a;
+  --right: #8fe0a8; --right-bg: #23543c; --wrong: #ffa69c; --wrong-bg: #5a3230; --hint: #ffcc70;
+  --orange: #f08a45; --orange-bg: #4a3222; --green: #a6c34f; --green-bg: #33401d;
+  color-scheme: dark;
+}
+
+html { height: 100%; }
+body {
+  min-height: 100%;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.4;
+  padding-inline: 16px;
+  padding-block: 16px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+*, *::before, *::after { box-sizing: inherit; }
+main { width: 100%; max-width: 560px; display: flex; flex-direction: column; margin-block: auto; }
+section { display: flex; flex-direction: column; gap: 16px; }
+
+h1, h2 { font-family: var(--font-display); font-weight: 800; line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 { font-size: 2.6rem; }
+h2 { font-size: 1.8rem; }
+p { margin: 0; }
+.soft { color: var(--ink-soft); }
+.back { font-weight: 700; color: var(--ink-soft); text-decoration: none; }
+.back:hover { text-decoration: underline; }
+a { color: inherit; }
+
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.primary {
+  font-family: var(--font-display); font-weight: 800; font-size: 1.5rem;
+  background: var(--primary); color: var(--on-primary);
+  border: 0; border-radius: 16px; padding: 14px 20px; width: 100%;
+}
+.primary:disabled { opacity: 0.35; cursor: default; }
+.primary:active:not(:disabled) { transform: translateY(2px); }
+.ghost {
+  font-weight: 700; font-size: 1rem; background: transparent; color: var(--ink-soft);
+  border: 2px solid var(--edge); border-radius: 12px; padding: 10px 14px; width: 100%;
+}
+.ghost:active { transform: translateY(1px); }
+
+/* Listenauswahl: jede Unité ist ein Schalter, mehrere können an sein */
+.lists { display: flex; flex-direction: column; gap: 10px; }
+.list {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  background: var(--surface); color: var(--ink);
+  border: 3px solid var(--edge); border-radius: 16px; padding: 12px 14px; width: 100%;
+}
+.list.on { border-color: var(--primary); }
+.list .box {
+  width: 30px; height: 30px; flex: none; border-radius: 9px; border: 3px solid var(--edge);
+  display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--on-primary); font-size: 1.1rem;
+}
+.list.on .box { background: var(--primary); border-color: var(--primary); }
+.list b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; line-height: 1.15; }
+.list span { display: block; font-size: 0.85rem; color: var(--ink-soft); }
+.list .n { margin-left: auto; flex: none; font-family: var(--font-display); font-weight: 700; color: var(--ink-soft); font-size: 0.95rem; }
+.list:active { transform: translateY(1px); }
+.row { display: flex; gap: 10px; }
+.row .ghost { width: auto; flex: 1; }
+.best { background: var(--surface); border: 2px dashed var(--edge); border-radius: 14px; padding: 10px 14px; }
+
+/* Abfrage */
+.progress { display: flex; flex-direction: column; gap: 8px; }
+.dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.dot { height: 10px; border-radius: 5px; background: var(--surface); border: 2px solid var(--edge); }
+.dot.now { border-color: var(--ink); }
+.dot.ok { background: var(--right); border-color: var(--right); }
+.dot.no { background: var(--wrong); border-color: var(--wrong); }
+.card {
+  background: var(--surface); border: 3px solid var(--ink); border-radius: 16px; padding: 18px 16px 16px; text-align: center;
+}
+.card .from { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+.card .word { font-family: var(--font-display); font-weight: 800; font-size: 2rem; line-height: 1.15; margin-top: 4px; text-wrap: balance; }
+.card .word.long { font-size: 1.5rem; }
+.tools { display: flex; gap: 10px; }
+.tools .ghost { width: auto; flex: 1; }
+.feedback { min-height: 2.6em; text-align: center; font-weight: 700; font-size: 1.1rem; }
+.feedback.ok { color: var(--right); }
+.feedback.no { color: var(--wrong); }
+.feedback.almost { color: var(--hint); }
+.feedback .solution { display: block; font-family: var(--font-display); font-size: 1.5rem; color: var(--ink); }
+
+/* Ergebnis */
+.verdict { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.badge { font-size: 5rem; line-height: 1.1; }
+.score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.score div { background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; padding: 10px 6px 8px; text-align: center; }
+.score b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.score span { font-size: 0.85rem; color: var(--ink-soft); }
+.score .ok b { color: var(--right); }
+.score .no b { color: var(--wrong); }
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.levels div { background: var(--surface); border: 2px solid var(--edge); border-radius: 14px; padding: 10px 4px 8px; text-align: center; }
+.levels .ico { display: block; font-size: 1.8rem; line-height: 1.2; }
+.levels b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.review { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 1rem; }
+.review li { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 10px; }
+.review li.ok { color: var(--right); }
+.review li.no { background: var(--wrong-bg); color: var(--wrong); }
+.review li.almost { background: var(--surface); color: var(--hint); }
+.review .de { font-size: 0.9rem; color: var(--ink-soft); }
+.review s { opacity: 0.8; }
+.review b { color: var(--ink); }
+
+@media (max-width: 360px) { h1 { font-size: 2.2rem; } .card .word { font-size: 1.7rem; } }
+/* ---------- Wörtersortiermaschine ---------- */
+/* Leuchtstift-Farben der fünf Wortarten (Farben wie in Emils Schule) */
+:root {
+  --m-N: #d8ae84;    /* Nomen: braun */
+  --m-V: #9ed6ff;    /* Verb: blau */
+  --m-A: #fff06a;    /* Adjektiv: gelb */
+  --m-Pro: #ffc071;  /* Pronomen: orange */
+  --m-P: #a9ec9b;    /* Partikel: grün */
+  --mark-ink: #1b2a3a;
+}
+.sentence {
+  background: var(--surface); border: 3px solid var(--ink); border-radius: 16px; padding: 14px 12px 16px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 7px;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; line-height: 1.15;
+}
+.tok { display: inline-flex; flex-direction: column; align-items: center; }
+.tok .lab { font-family: var(--font-body); font-weight: 700; font-size: 0.68rem; line-height: 1.2; height: 1.2em; color: var(--ink-soft); white-space: nowrap; }
+.tok .w { padding: 1px 5px 0; border-radius: 7px 4px 8px 3px; border: 3px solid transparent; white-space: nowrap; }
+.tok.now .w { border-color: var(--ink); border-radius: 9px; }
+.tok.done .w { color: var(--mark-ink); }
+.tok.err .w { text-decoration: underline wavy var(--wrong) 2px; text-underline-offset: 4px; }
+.tok .row1 { display: inline-flex; align-items: baseline; }
+.tok .pt { margin-left: -5px; }
+.ask { text-align: center; font-size: 1.1rem; min-height: 1.5em; }
+.ask b { font-family: var(--font-display); font-size: 1.25rem; }
+.choices { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.choices button {
+  grid-column: span 2; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; line-height: 1.1; color: var(--mark-ink);
+  border: 2px solid var(--ink); border-bottom-width: 5px; border-radius: 14px; padding: 12px 6px 9px; min-height: 54px;
+}
+.choices.main button:nth-child(4), .choices.main button:nth-child(5) { grid-column: span 3; }
+.choices.sub button { grid-column: span 3; font-size: 0.92rem; padding: 9px 2px 7px; min-height: 46px; }
+.choices button:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 3px; }
+.choices button.no { background: var(--wrong-bg) !important; color: var(--wrong); border-color: var(--wrong); opacity: 0.6; text-decoration: line-through; cursor: default; }
+.feedback { min-height: 1.6em; }
+.spick { background: var(--surface); border: 2px dashed var(--edge); border-radius: 14px; padding: 10px 14px; font-size: 0.95rem; }
+.spick summary { font-weight: 700; cursor: pointer; }
+.spick h3 { font-family: var(--font-display); font-size: 1.1rem; margin: 10px 0 4px; }
+.spick ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.spick li b { padding: 0 4px; border-radius: 5px; color: var(--mark-ink); }
+.spick .pro b { background: var(--m-Pro); }
+.spick .par b { background: var(--m-P); }
+.spick .five { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.spick .five span { font-weight: 700; padding: 1px 8px; border-radius: 6px; color: var(--mark-ink); }
+.rev { display: flex; flex-direction: column; gap: 10px; }
+.rev .sentence { font-size: 1.1rem; border-width: 2px; border-color: var(--edge); gap: 8px 5px; padding: 10px; }
+.rev .fix { font-size: 0.95rem; color: var(--wrong); margin: -4px 4px 0; }
+@media (max-width: 420px) { .sentence { font-size: 1.25rem; } .choices button { font-size: 1.05rem; } }
+</style>
+</head>
+<body>
+
+<main>
+  <section id="start">
+    <a class="back" href="index.html">← Emils Lernseite</a>
+    <h1>Emils Wortarten-Trainer</h1>
+    <p>Die Wörtersortiermaschine: Du siehst einen ganzen Satz und bestimmst von vorne nach hinten jedes Wort. Ist es richtig, wird es mit dem Leuchtstift markiert. Pro Runde kommen 3 Sätze.</p>
+    <div id="lists" class="lists"></div>
+    <div id="selrow" class="row">
+      <button id="btn-all" class="ghost" type="button">Alle auswählen</button>
+      <button id="btn-none" class="ghost" type="button">Keine</button>
+    </div>
+    <button id="btn-start" class="primary" type="button">Los geht's</button>
+    <details class="spick" id="spick-start"></details>
+    <div id="bests" class="lists"></div>
+    <p id="total-start" class="soft" hidden></p>
+    <div id="levels-start" class="levels" hidden></div>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="progress">
+      <p id="count" class="soft">Satz 1 von 3</p>
+      <div id="dots" class="dots" aria-hidden="true"></div>
+    </div>
+    <div id="sentence" class="sentence"></div>
+    <p id="ask" class="ask" aria-live="polite"></p>
+    <div id="choices" class="choices main"></div>
+    <p id="feedback" class="feedback" aria-live="polite"></p>
+    <button id="btn-go" class="primary" type="button" hidden>Weiter</button>
+    <details class="spick" id="spick-quiz"></details>
+    <div class="tools">
+      <button id="btn-stop" class="ghost" type="button">Abbrechen</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="verdict">
+      <div id="badge" class="badge" aria-hidden="true" hidden></div>
+      <h2 id="headline">Geschafft!</h2>
+    </div>
+    <div class="score">
+      <div class="ok"><b id="n-right">0</b><span>richtig</span></div>
+      <div class="no"><b id="n-wrong">0</b><span>falsch</span></div>
+      <div><b id="n-time">0:00</b><span>Zeit</span></div>
+    </div>
+    <p id="record" class="soft"></p>
+    <p id="total" class="soft"></p>
+    <div id="levels-result" class="levels" hidden></div>
+    <div id="review" class="rev"></div>
+    <button id="btn-again" class="primary" type="button">Noch einmal</button>
+    <button id="btn-menu" class="ghost" type="button">Zur Auswahl</button>
+  </section>
+</main>
+
+<template id="spick-tpl">
+  <summary>📖 Spickzettel: Pronomen und Partikel</summary>
+  <div class="five"><span style="background:var(--m-N)">Nomen</span><span style="background:var(--m-V)">Verb</span><span style="background:var(--m-A)">Adjektiv</span><span style="background:var(--m-Pro)">Pronomen</span><span style="background:var(--m-P)">Partikel</span></div>
+  <h3>10 Pronomen</h3>
+  <ul class="pro">
+    <li><b>bestimmter Artikel</b> der, die, das</li>
+    <li><b>unbestimmter Artikel</b> ein, eine</li>
+    <li><b>Personalpronomen</b> ich, du, er, sie, es, wir, ihr · mir, dich, ihm, ihn</li>
+    <li><b>Possessivpronomen</b> mein, dein, sein, ihr, unser, euer</li>
+    <li><b>Indefinitpronomen</b> alle, man, jemand, niemand, nichts, etwas, kein, jeder, manche</li>
+    <li><b>Interrogativpronomen</b> wer? was? welcher?</li>
+    <li><b>Reflexivpronomen</b> sich · mich, dich, uns, euch</li>
+    <li><b>Relativpronomen</b> der, die, das, welcher – nach einem Komma</li>
+    <li><b>Zahlpronomen</b> zwei, drei, zehn, hundert</li>
+    <li><b>Demonstrativpronomen</b> dieser, jener, derselbe · der, die, das</li>
+  </ul>
+  <h3>4 Partikel</h3>
+  <ul class="par">
+    <li><b>Konjunktion</b> und, aber, weil, dass</li>
+    <li><b>Interjektion</b> uff, päng, wäh</li>
+    <li><b>Adverb</b> unveränderlich: gestern, morgen, nie, sehr</li>
+    <li><b>Präposition</b> → Position: auf, unter, neben, über, in, an, vor, hinter</li>
+  </ul>
+  <h3>Merke!</h3>
+  <p><b>am</b> = an + dem: Präposition (Partikel) + bestimmter Artikel (Pronomen). Gleich bei beim, vom, zum, im, ins.</p>
+</template>
+
+<script>
+(function () {
+  /* Sätze der Wörtersortiermaschine (Grammatik- und Rechtschreibtraining, Übung 23–28).
+     Schreibweise: wort|kürzel, Satzzeichen bleiben am Wort. Nomen stehen wie auf dem Blatt klein und werden beim Markieren gross.
+     Kürzel:  N Nomen · V Verb · A Adjektiv
+              Pronomen:  ba bestimmter Artikel · ua unbestimmter Artikel · pe Personal · po Possessiv · in Indefinit
+                         it Interrogativ · rf Reflexiv · rl Relativ · za Zahl · de Demonstrativ
+              Partikel:  ad Adverb · ko Konjunktion · pr Präposition · ij Interjektion
+     pr+ba      = zusammengezogenes Wort (am, beim, im, vom, zum, ins, aufs): zuerst die Präposition, dann der Artikel
+     a/b        = beide Antworten zählen als richtig (Streitfälle)
+     vz:anzeigen = Verbzusatz; zählt als Partikel (Adverb oder Präposition) oder als Verb, mit Hinweis auf das Verb */
+  var ALL_LISTS = [
+    { key: "u23", title: "Übung 23", s: [
+      "Ein|ua bleiches|A gesicht|N kann|V ein|ua zeichen|N für|pr mangelernährung|N sein.|V",
+      "Beim|pr+ba hochsprung|N fiel|V ihm|pe ein|ua/za zahn|N heraus.|vz:herausfallen",
+      "Die|ba flatternden|A fahnen|N zeigen|V an,|vz:anzeigen dass|ko ein|ua heftiger|A sturm|N aufkommen|V wird.|V",
+      "Dem|ba flachländer|N wurde|V es|pe auf|pr dem|ba matterhorn|N übel.|A",
+      "Zum|pr+ba glück|N leidet|V unser|po kranführer|N nie|ad unter|pr höhenangst.|N",
+      "Das|de kann|V doch|ad nicht|ad dein|po ernst|N sein!|V",
+      "Die|ba sturmwarnung|N kam|V zu|ad spät:|A die|ba seepolizei|N musste|V zwei|za segler|N retten,|V die|rl in|pr not|N geraten|V waren.|V",
+      "Auf|pr leisen|A sohlen|N schlichen|V sich|rf die|ba kinder|N an|vz:anschleichen und|ko erschreckten|V ihn|pe hinterrücks.|ad",
+      "Mit|pr welchem|it bus|N kommen|V wir|pe rechtzeitig|A ins|pr+ba kino?|N"
+    ] },
+    { key: "u24", title: "Übung 24", s: [
+      "Mit|pr gierigen|A augen|N schaute|V das|ba gefrässige|A krokodil|N das|ba verängstigte|A kaninchen|N an.|vz:anschauen",
+      "Für|pr ihn|pe war|V diese|de übung|N überflüssig.|A",
+      "Ich|pe übertreibe|V nicht,|ad aber|ko ich|pe musste|V schon|ad manchen|in schlechten|A witz|N ertragen.|V",
+      "Bei|pr diesem|de scheusslichen|A gepfeife|N kann|V ich|pe mich|rf nicht|ad konzentrieren.|V",
+      "Wenn|ko dieser|de schlaukopf|N sich|rf doch|ad besser|A auf|pr die|ba prüfungen|N vorbereiten|V würde.|V",
+      "Ich|pe glaube,|V ein|ua nettes|A lob|N würde|V auch|ad ihm|pe gut|A tun.|V",
+      "Er|pe hatte|V mal|ad wieder|ad mehr|in/A glück|N als|ko verstand.|N",
+      "Lilo|N hat|V kein|in verständnis|N für|pr velofahrer|N ohne|pr helm.|N",
+      "Ohne|ko/pr zu|ko/pr zögern,|V setzte|V er|pe sich|rf auf|pr das|ba motorrad|N und|ko fuhr|V mit|pr vollgas|N davon.|vz:davonfahren"
+    ] },
+    { key: "u25", title: "Übung 25", s: [
+      "Sing|V mir|pe doch|ad bitte|ij/ad das|ba lied|N von|pr der|ba schlauen|A ziege.|N",
+      "Für|pr die|ba tubaspieler|N war|V dieses|de stück|N eine|ua riesige|A herausforderung.|N",
+      "Die|ba dirigentin|N hat|V allerdings|ad die|ba ganze|A bande|N fest|A im|pr+ba griff.|N",
+      "Sie|pe gehorchen|V ihr|pe wie|ko die|ba süssen,|A kleinen|A lämmer|N dem|ba leitschaf.|N",
+      "Die|ba vorfreude|N auf|pr das|ba konzert|N ist|V fast|ad spannender|A als|ko das|ba ereignis|N selbst.|ad/de",
+      "Im|pr+ba vorverkauf|N konnte|V man|in keine|in tickets|N mehr|ad/in ergattern.|V",
+      "Trotzdem|ad erhielt|V ich|pe noch|ad einen|ua tollen|A stehplatz|N mit|pr sicht|N auf|pr die|ba bühne.|N",
+      "Wegen|pr dem|ba riesen|N vor|pr mir|pe konnte|V ich|pe überhaupt|ad nichts|in sehen.|V",
+      "Sein|po gitarrensolo|N kennt|V jeder|in und|ko jede.|in"
+    ] },
+    { key: "u26", title: "Übung 26", s: [
+      "Beim|pr+ba nachtessen|N fiel|V ihm|pe ein,|vz:einfallen dass|ko die|ba laufenten|N noch|ad frei|A herumspazieren.|V",
+      "Vergiss|V nicht,|ad dass|ko füchse|N geflügel|N zu|pr ihrer|po leibspeise|N zählen.|V",
+      "Wenn|ko martin|N kocht,|V hinterlässt|V er|pe in|pr der|ba küche|N ein|ua riesiges|A schlachtfeld.|N",
+      "Die|ba bedienung|N des|ba teuren|A spanischen|A restaurants|N ist|V sehr|ad nett.|A",
+      "Die|ba lieferung|N der|ba metzgerei|N traf|V zu|ad spät|A ein.|vz:eintreffen",
+      "Das|ba restaurant|N muss|V deshalb|ad seinen|po menuplan|N komplett|A ändern.|V",
+      "Aus|pr den|ba kochtöpfen|N strömte|V ihm|pe ein|ua wunderbarer|A geruch|N entgegen.|vz:entgegenströmen",
+      "Die|ba schärfe|N des|ba essens|N trieb|V ihm|pe die|ba tränen|N in|pr die|ba augen.|N",
+      "Unsere|po verwandtschaft|N veranstaltet|V jedes|in jahr|N ein|ua grosses|A fest.|N"
+    ] },
+    { key: "u27", title: "Übung 27", s: [
+      "Zu|pr ihrem|po geburtstag|N wünschte|V sie|pe sich|rf eine|ua digitale|A kamera.|N",
+      "Die|ba digitalisierung|N der|ba fototechnik|N lässt|V sich|rf kaum|ad aufhalten.|V",
+      "Marina|N sammelt|V mechanische|A uhren,|N die|rl diego|N für|pr sie|pe repariert.|V",
+      "Vor|pr dem|ba skirennen|N musste|V er|pe immer|ad aufs|pr+ba WC.|N",
+      "Warum|ad muss|V ich|pe denn|ad/ko immer|ad so|ad nervös|A sein?|V",
+      "Sie|pe bewundert|V jene,|de die|rl sich|rf von|pr einem|ua wettrennen|N nicht|ad beeindrucken|V lassen.|V",
+      "Bei|pr ihrem|po letzten|A ausflug|N haben|V sie|pe eine|ua glasbläserei|N besucht.|V",
+      "Im|pr+ba ausverkauf|N gab|V es|pe eine|ua unmenge|N an|pr gläsernen|A vasen|N zu|ko/pr kaufen.|V",
+      "Weshalb|ad denkst|V du,|pe dass|ko es|pe zwischen|pr gockel|N und|ko hahn|N einen|ua unterschied|N gibt?|V"
+    ] },
+    { key: "u28", title: "Übung 28", s: [
+      "Woher|ad nehmen|V diese|de zeichner|N immer|ad ihre|po witzigen|A ideen?|N",
+      "Die|ba jury|N war|V von|pr ihrer|po zeichentechnik|N begeistert.|A/V",
+      "Er|pe war|V überglücklich,|A als|ko sein|po comic|N im|pr+ba magazin|N abgedruckt|V wurde.|V",
+      "Gina|N findet|V lucky|N luke|N einen|ua langweiler,|N obschon|ko er|pe zahlreiche|A/in abenteuer|N besteht.|V",
+      "Obelix|N dagegen|ad ist|V ein|ua herziger|A kumpel|N und|ko hat|V zudem|ad noch|ad ein|ua grosses|A herz.|N",
+      "Deshalb|ad ist|V idefix|N auch|ad so|ad treu.|A",
+      "Die|ba römer|N waren|V wütend,|A dass|ko sich|rf die|ba gallier|N nicht|ad besiegen|V lassen|V wollten.|V",
+      "Miraculix|N ist|V schon|ad wieder|ad mit|pr seiner|po sichel|N unterwegs.|ad",
+      "Die|ba stärke|N der|ba unbeugsamen|A gallier|N stammt|V vom|pr+ba bitteren|A zaubertrank.|N"
+    ] }
+  ];
+  var LISTS = ALL_LISTS;
+  var TOTAL = 3;                 // Sätze pro Runde
+  var KEY = "wortarten";
+  var MS_PER_WORD = 6000;        // fehlerfrei und im Schnitt unter 6 Sekunden pro Wort = Feuerwerk
+  var FAST_MS = 0;               // wird pro Runde aus der Wortzahl berechnet
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = { start: $("start"), quiz: $("quiz"), result: $("result") };
+
+  var MAIN = [
+    { k: "N", name: "Nomen", lab: "N" }, { k: "V", name: "Verb", lab: "V" }, { k: "A", name: "Adjektiv", lab: "A" },
+    { k: "Pro", name: "Pronomen", lab: "Pro" }, { k: "P", name: "Partikel", lab: "P" }
+  ];
+  // Reihenfolge wie auf Emils Übersichtsblatt
+  var SUB = {
+    Pro: [
+      { k: "ba", name: "bestimmter Artikel", lab: "b.A." }, { k: "ua", name: "unbestimmter Artikel", lab: "u.A." },
+      { k: "pe", name: "Personalpronomen", lab: "Pers." }, { k: "po", name: "Possessivpronomen", lab: "Poss." },
+      { k: "in", name: "Indefinitpronomen", lab: "Indef." }, { k: "it", name: "Interrogativpronomen", lab: "Interr." },
+      { k: "rf", name: "Reflexivpronomen", lab: "Refl." }, { k: "rl", name: "Relativpronomen", lab: "Rel." },
+      { k: "za", name: "Zahlpronomen", lab: "Zahl" }, { k: "de", name: "Demonstrativpronomen", lab: "Dem." }
+    ],
+    P: [
+      { k: "ko", name: "Konjunktion", lab: "Konj." }, { k: "ij", name: "Interjektion", lab: "Interj." },
+      { k: "ad", name: "Adverb", lab: "Adv." }, { k: "pr", name: "Präposition", lab: "Präp." }
+    ]
+  };
+  var INFO = {};   // Kürzel -> { main, name, lab }
+  MAIN.forEach(function (m) { if (!SUB[m.k]) INFO[m.k] = { main: m.k, name: m.name, lab: m.lab }; });
+  for (var mk in SUB) SUB[mk].forEach(function (s) { INFO[s.k] = { main: mk, name: s.name, lab: s.lab }; });
+  function mainName(k) { for (var i = 0; i < MAIN.length; i++) if (MAIN[i].k === k) return MAIN[i].name; return k; }
+  var SPLIT = { am: ["an", "dem"], beim: ["bei", "dem"], im: ["in", "dem"], vom: ["von", "dem"], zum: ["zu", "dem"], zur: ["zu", "der"], ins: ["in", "das"], aufs: ["auf", "das"] };
+
+  function show(name) { for (var k in screens) screens[k].hidden = (k !== name); window.scrollTo(0, 0); }
+  function fmtTime(ms) { var s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function listByKey(k) { for (var i = 0; i < LISTS.length; i++) if (LISTS[i].key === k) return LISTS[i]; return null; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  /* ---------- Satz zerlegen ---------- */
+  function parse(str) {
+    return str.split(" ").map(function (raw) {
+      var i = raw.lastIndexOf("|"), txt = raw.slice(0, i), tag = raw.slice(i + 1);
+      var m = /^(.*?)([.,:;!?]*)$/.exec(txt);
+      var t = { text: m[1], punct: m[2], parts: [], note: "", done: false, err: false };
+      if (tag.indexOf("vz:") === 0) {
+        t.parts = [{ w: t.text, acc: ["ad", "pr", "V"], chosen: null }];
+        t.note = "«" + t.text + "» gehört zum Verb «" + tag.slice(3) + "» (Verbzusatz).";
+      } else if (tag.indexOf("+") >= 0) {
+        var sp = SPLIT[t.text.toLowerCase()], tg = tag.split("+");
+        t.parts = [{ w: sp[0], acc: [tg[0]], chosen: null }, { w: sp[1], acc: [tg[1]], chosen: null }];
+        t.split = sp;
+      } else {
+        t.parts = [{ w: t.text, acc: tag.split("/"), chosen: null }];
+      }
+      return t;
+    });
+  }
+  function tokHTML(t, now) {
+    var done = t.done, style = "", lab = "", word = t.text;
+    if (done) {
+      var c = t.parts.map(function (p) { return "var(--m-" + INFO[p.chosen].main + ")"; });
+      style = c.length === 2 ? "background:linear-gradient(100deg," + c[0] + " 50%," + c[1] + " 50%)" : "background:" + c[0];
+      lab = t.parts.map(function (p) { return INFO[p.chosen].lab; }).join("+");
+      if (t.parts.length === 1 && t.parts[0].chosen === "N") word = cap(word);
+    }
+    return '<span class="tok' + (done ? " done" : "") + (now ? " now" : "") + (t.err && done ? " err" : "") + '"><span class="lab">' + esc(lab) +
+      '</span><span class="row1"><span class="w"' + (style ? ' style="' + style + '"' : "") + ">" + esc(word) + "</span>" + (t.punct ? '<span class="pt">' + esc(t.punct) + "</span>" : "") + "</span></span>";
+  }
+  function sentenceHTML(toks, nowIdx) {
+    return toks.map(function (t, i) { return tokHTML(t, i === nowIdx); }).join("");
+  }
+
+  /* ---------- Auswahl der Übungen (wird gemerkt) ---------- */
+  var selected = [];
+  function loadSel() {
+    try { var s = JSON.parse(localStorage.getItem(KEY + "-sel")); if (s && s.length) selected = s.filter(listByKey); } catch (e) {}
+    if (!selected.length) selected = LISTS.map(function (l) { return l.key; });
+  }
+  function saveSel() { try { localStorage.setItem(KEY + "-sel", JSON.stringify(selected)); } catch (e) {} }
+  function renderLists() {
+    var box = $("lists"); box.innerHTML = "";
+    LISTS.forEach(function (l) {
+      var on = selected.indexOf(l.key) >= 0;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "list" + (on ? " on" : ""); b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.innerHTML = '<span class="box">' + (on ? "✓" : "") + '</span><span><b>' + esc(l.title) + "</b><span>" + esc(l.sub || (l.s.length + " Sätze")) + "</span></span>";
+      b.addEventListener("click", function () {
+        var i = selected.indexOf(l.key);
+        if (i >= 0) selected.splice(i, 1); else selected.push(l.key);
+        saveSel(); renderLists();
+      });
+      box.appendChild(b);
+    });
+    $("btn-start").disabled = selected.length === 0;
+    $("selrow").hidden = LISTS.length < 2;
+  }
+
+  /* ---------- Gespeichertes (pro Gerät) ---------- */
+  function loadBest() { try { var b = JSON.parse(localStorage.getItem(KEY + "-best")); if (b && typeof b.wrong === "number" && typeof b.ms === "number") return b; } catch (e) {} return null; }
+  function saveBest(b) { try { localStorage.setItem(KEY + "-best", JSON.stringify(b)); } catch (e) {} }
+  function loadTotal() { try { var t = JSON.parse(localStorage.getItem(KEY + "-total")); if (t && typeof t.solved === "number") return t; } catch (e) {} return { solved: 0, right: 0 }; }
+  function addTotal(ok) { var t = loadTotal(); t.solved++; if (ok) t.right++; try { localStorage.setItem(KEY + "-total", JSON.stringify(t)); } catch (e) {} }
+  function totalText() { var t = loadTotal(); if (!t.solved) return ""; return "Du hast schon " + t.solved + (t.solved === 1 ? " Wort" : " Wörter") + " bestimmt, davon " + t.right + " auf Anhieb richtig."; }
+  function bestText(b) { return (b.wrong === 0 ? "kein Fehler" : b.wrong === 1 ? "1 Fehler" : b.wrong + " Fehler") + " in " + fmtTime(b.ms) + " Minuten"; }
+  function showBest() {
+    var tt = totalText(); $("total-start").textContent = tt; $("total-start").hidden = tt === "";
+    renderLevels("levels-start");
+    var box = $("bests"); box.innerHTML = "";
+    var b = loadBest(); if (!b) return;
+    var el = document.createElement("p"); el.className = "best";
+    el.textContent = "Bestes Ergebnis (3 Sätze): " + bestText(b);
+    box.appendChild(el);
+  }
+
+  /* Belohnung: gleiche Stufen wie in den anderen Trainern
+     Stufe 1: 0 Fehler und schnell      -> Feuerwerk  "Du bist ein Champion!"
+     Stufe 2: 0 Fehler, langsamer        -> Krone
+     Stufe 3: genau 1 Fehler             -> Daumen
+     Stufe 4: 2+ Fehler                  -> Keimling */
+  function verdict(wrong, ms, fast) {
+    if (wrong === 0 && ms < (fast || FAST_MS)) return { level: "fire",  badge: "", text: "Du bist ein Champion!", fireworks: true };
+    if (wrong === 0) return { level: "crown", badge: "👑", text: "Tolle Leistung! Alles richtig! Noch ein bisschen schneller." };
+    if (wrong === 1) return { level: "thumb", badge: "👍", text: "Übe fleissig weiter!" };
+    return { level: "seed", badge: "🌱", text: "Übung macht den Meister!" };
+  }
+  var LEVELS = [
+    { key: "fire",  icon: "✨", name: "Feuerwerk" },
+    { key: "crown", icon: "👑", name: "Krone" },
+    { key: "thumb", icon: "👍", name: "Daumen" },
+    { key: "seed",  icon: "🌱", name: "Keimling" }
+  ];
+  function loadLevels() {
+    var l = { fire: 0, crown: 0, thumb: 0, seed: 0 };
+    try { var s = JSON.parse(localStorage.getItem(KEY + "-levels")); if (s) for (var k in l) if (typeof s[k] === "number") l[k] = s[k]; } catch (e) {}
+    return l;
+  }
+  function addLevel(key) { var l = loadLevels(); if (key in l) l[key]++; try { localStorage.setItem(KEY + "-levels", JSON.stringify(l)); } catch (e) {} }
+  function renderLevels(id) {
+    var l = loadLevels(), any = false, html = "";
+    for (var i = 0; i < LEVELS.length; i++) {
+      var lv = LEVELS[i];
+      if (l[lv.key]) any = true;
+      html += '<div title="' + lv.name + '"><span class="ico" aria-hidden="true">' + lv.icon + "</span><b>" + l[lv.key] + "</b></div>";
+    }
+    $(id).innerHTML = html; $(id).hidden = !any;
+  }
+  function fireworks() {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var c = document.createElement("canvas");
+      c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999";
+      document.body.appendChild(c);
+      var ctx = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
+      c.width = window.innerWidth * dpr; c.height = window.innerHeight * dpr;
+      var parts = [], colors = ["#ffd166", "#ff5d8f", "#06d6a0", "#4cc9f0", "#ff9f1c", "#ffffff", "#c77dff"];
+      function burst(x, y) {
+        var col = colors[Math.floor(Math.random() * colors.length)];
+        for (var i = 0; i < 90; i++) {
+          var a = Math.random() * Math.PI * 2, s = (2.5 + Math.random() * 5.5) * dpr;
+          parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, col: Math.random() < 0.7 ? col : "#ffffff", r: (2.5 + Math.random() * 3) * dpr });
+        }
+      }
+      var t0 = Date.now(), n = 0;
+      burst(0.5 * c.width, 0.25 * c.height);
+      var timer = setInterval(function () { if (n++ < 8) burst((0.15 + Math.random() * 0.7) * c.width, (0.12 + Math.random() * 0.45) * c.height); else clearInterval(timer); }, 330);
+      function frame() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (var i = parts.length - 1; i >= 0; i--) {
+          var p = parts[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.05 * dpr; p.vx *= 0.985; p.vy *= 0.985; p.life -= 0.013;
+          if (p.life <= 0) { parts.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.col; ctx.shadowBlur = 8 * dpr; ctx.shadowColor = p.col;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + 0.4 * p.life), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+        if (Date.now() - t0 < 3600 || parts.length) requestAnimationFrame(frame);
+        else if (c.parentNode) c.parentNode.removeChild(c);
+      }
+      requestAnimationFrame(frame);
+    } catch (e) {}
+  }
+
+
+  /* ---------- Runde ----------
+     Ein Wort zählt als richtig, wenn Wortart (und bei Pronomen/Partikel die Unterart) beim ersten Versuch stimmt.
+     Bei einem Fehler wird die falsche Taste gesperrt und Emil wählt weiter, bis es stimmt; das Wort zählt dann als falsch. */
+  var tasks = [], idx = 0, tok = 0, part = 0, stage = 1, subOf = "", sentenceDone = false, taskStart = 0, elapsed = 0, wordsRight = 0, wordsWrong = 0;
+  function pool() {
+    var p = [];
+    selected.forEach(function (k) { var l = listByKey(k); if (l) l.s.forEach(function (s) { p.push({ src: s, list: l.title }); }); });
+    return p;
+  }
+  function newRound() {
+    if (!selected.length) return;
+    var p = shuffle(pool());
+    tasks = p.slice(0, Math.min(TOTAL, p.length)).map(function (x) { return { toks: parse(x.src), list: x.list }; });
+    idx = 0; elapsed = 0; wordsRight = 0; wordsWrong = 0;
+    var n = 0; tasks.forEach(function (t) { n += t.toks.length; });
+    FAST_MS = n * MS_PER_WORD;
+    var dots = ""; for (var d = 0; d < tasks.length; d++) dots += '<span class="dot"></span>';
+    $("dots").innerHTML = dots;
+    $("dots").style.gridTemplateColumns = "repeat(" + tasks.length + ", 1fr)";
+    show("quiz");
+    showTask();
+  }
+  function showTask() {
+    tok = 0; part = 0; stage = 1; sentenceDone = false;
+    $("count").textContent = "Satz " + (idx + 1) + " von " + tasks.length + " · " + tasks[idx].list;
+    $("feedback").className = "feedback"; $("feedback").textContent = "";
+    $("btn-go").hidden = true;
+    $("spick-quiz").open = false;
+    var dots = $("dots").children;
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("now", i === idx);
+    render();
+    taskStart = Date.now();
+  }
+  function cur() { return tasks[idx].toks[tok]; }
+  function render() {
+    var toks = tasks[idx].toks;
+    $("sentence").innerHTML = sentenceHTML(toks, sentenceDone ? -1 : tok);
+    var box = $("choices");
+    if (sentenceDone) { box.hidden = true; $("ask").textContent = ""; return; }
+    box.hidden = false;
+    var t = cur(), p = t.parts[part], pre = t.split ? "<b>" + esc(t.text) + "</b> = " + esc(t.split[0]) + " + " + esc(t.split[1]) + ". " : "";
+    var opts;
+    if (stage === 1) {
+      $("ask").innerHTML = pre + "Welche Wortart ist <b>«" + esc(p.w) + "»</b>?";
+      opts = MAIN; box.className = "choices main";
+    } else {
+      $("ask").innerHTML = "Richtig, <b>«" + esc(p.w) + "»</b> ist " + (subOf === "Pro" ? "ein Pronomen" : "eine Partikel") + ". Welche Art?";
+      opts = SUB[subOf]; box.className = "choices sub";
+    }
+    box.innerHTML = "";
+    opts.forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = o.name; b.setAttribute("data-k", o.k);
+      b.style.background = "var(--m-" + (stage === 1 ? o.k : subOf) + ")";
+      box.appendChild(b);
+    });
+  }
+  function wrong(btn) {
+    var t = cur();
+    if (!t.err) { t.err = true; }
+    btn.disabled = true; btn.className = "no";
+    $("feedback").className = "feedback no"; $("feedback").textContent = "Das stimmt nicht. Überleg nochmal.";
+  }
+  function pick(btn) {
+    if (sentenceDone || btn.disabled) return;
+    var k = btn.getAttribute("data-k"), t = cur(), p = t.parts[part];
+    $("feedback").className = "feedback"; $("feedback").textContent = "";
+    if (stage === 1) {
+      var fits = p.acc.filter(function (a) { return INFO[a].main === k; });
+      if (!fits.length) { wrong(btn); return; }
+      if (SUB[k]) { stage = 2; subOf = k; render(); return; }
+      p.chosen = k;
+    } else {
+      if (p.acc.indexOf(k) < 0 || INFO[k].main !== subOf) { wrong(btn); return; }
+      p.chosen = k;
+    }
+    stage = 1;
+    if (part < t.parts.length - 1) { part++; render(); return; }
+    // Wort fertig: markieren und zum nächsten
+    t.done = true; part = 0;
+    if (t.err) wordsWrong++; else wordsRight++;
+    addTotal(!t.err);
+    if (t.note) { $("feedback").className = "feedback almost"; $("feedback").textContent = t.note; }
+    if (tok < tasks[idx].toks.length - 1) { tok++; render(); return; }
+    // Satz fertig
+    sentenceDone = true;
+    elapsed += Date.now() - taskStart;
+    var errs = tasks[idx].toks.filter(function (x) { return x.err; }).length;
+    render();
+    var dot = $("dots").children[idx]; dot.classList.remove("now"); dot.classList.add(errs ? "no" : "ok");
+    if (!t.note) {
+      $("feedback").className = "feedback " + (errs ? "almost" : "ok");
+      $("feedback").textContent = errs ? "Satz fertig markiert – " + errs + (errs === 1 ? " Wort war" : " Wörter waren") + " nicht auf Anhieb richtig." : "Super, der ganze Satz ist richtig markiert!";
+    }
+    var go = $("btn-go"); go.textContent = idx === tasks.length - 1 ? "Zum Ergebnis" : "Nächster Satz"; go.hidden = false; go.focus();
+  }
+  function next() {
+    if (idx < tasks.length - 1) { idx++; showTask(); } else finish(false);
+  }
+  function solution(t) {   // richtige Bestimmung als Text, z.B. "Partikel (Präposition)"
+    if (t.note) return "Partikel oder Teil des Verbs (Verbzusatz)";
+    return t.parts.map(function (p) {
+      var i = INFO[p.acc[0]];
+      return (t.parts.length > 1 ? p.w + ": " : "") + mainName(i.main) + (SUB[i.main] ? " (" + i.name + ")" : "");
+    }).join(" + ");
+  }
+  function finish(aborted) {
+    if (aborted && !sentenceDone && tasks[idx]) elapsed += Date.now() - taskStart;
+    var seen = tasks.slice(0, aborted ? idx + 1 : tasks.length).filter(function (s) { return s.toks[0].done; });
+    if (!wordsRight && !wordsWrong) { toMenu(); return; }
+    $("n-right").textContent = wordsRight; $("n-wrong").textContent = wordsWrong; $("n-time").textContent = fmtTime(elapsed);
+    $("record").textContent = "";
+    if (aborted) { $("badge").hidden = true; $("headline").textContent = "Übung beendet."; }
+    else {
+      var v = verdict(wordsWrong, elapsed, FAST_MS);
+      addLevel(v.level);
+      $("badge").textContent = v.badge; $("badge").hidden = v.badge === "";
+      $("headline").textContent = v.text;
+      if (tasks.length === TOTAL) {
+        var best = loadBest();
+        var isRecord = !best || wordsWrong < best.wrong || (wordsWrong === best.wrong && elapsed < best.ms);
+        if (isRecord) saveBest({ wrong: wordsWrong, ms: elapsed });
+        $("record").textContent = isRecord && best ? "Das ist dein neues bestes Ergebnis!" : (!isRecord ? "Dein bestes Ergebnis bisher: " + bestText(best) : "");
+      }
+      if (v.fireworks) setTimeout(fireworks, 100);
+    }
+    $("total").textContent = totalText();
+    renderLevels("levels-result");
+    $("review").innerHTML = seen.map(function (s) {
+      var fix = s.toks.filter(function (t) { return t.done && t.err; }).map(function (t) { return "<div class=\"fix\">✗ <b>" + esc(t.text) + "</b> = " + esc(solution(t)) + "</div>"; }).join("");
+      return '<div class="sentence">' + sentenceHTML(s.toks, -1) + "</div>" + fix;
+    }).join("");
+    show("result");
+    $("btn-again").focus();
+  }
+  function toMenu() { renderLists(); showBest(); show("start"); }
+
+  /* ---------- Steuerung ---------- */
+  $("spick-start").innerHTML = $("spick-quiz").innerHTML = $("spick-tpl").innerHTML;
+  $("btn-start").addEventListener("click", newRound);
+  $("btn-all").addEventListener("click", function () { selected = LISTS.map(function (l) { return l.key; }); saveSel(); renderLists(); });
+  $("btn-none").addEventListener("click", function () { selected = []; saveSel(); renderLists(); });
+  $("choices").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(b); });
+  $("btn-go").addEventListener("click", next);
+  $("btn-stop").addEventListener("click", function () { finish(true); });
+  $("btn-again").addEventListener("click", newRound);
+  $("btn-menu").addEventListener("click", toMenu);
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.key !== "Enter") return;
+    if (!screens.quiz.hidden && sentenceDone) { e.preventDefault(); next(); }
+    else if (!screens.result.hidden) { e.preventDefault(); newRound(); }
+  });
+
+  loadSel();
+  renderLists();
+  showBest();
+})();
+</script>
+</body>
+</html>
