@@ -378,6 +378,35 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       "Die|ba römer|N waren|V wütend,|A dass|ko sich|rf die|ba gallier|N nicht|ad besiegen|V lassen|V wollten.|V",
       "Miraculix|N ist|V schon|ad wieder|ad mit|pr seiner|po sichel|N unterwegs.|ad",
       "Die|ba stärke|N der|ba unbeugsamen|A gallier|N stammt|V vom|pr+ba bitteren|A zaubertrank.|N"
+    ] },
+    { key: "neu1", title: "Neue Sätze", sub: "27 neue Sätze: Flugzeuge, Schule, Tiere", s: [
+      "Der|ba pilot|N landet|V das|ba grosse|A flugzeug|N sicher|A auf|pr der|ba nassen|A piste.|N",
+      "Uff,|ij diese|de prüfung|N war|V sehr|ad schwierig!|A",
+      "Wer|it hat|V meinen|po neuen|A bleistift|N genommen?|V",
+      "Am|pr+ba samstag|N fahren|V wir|pe mit|pr dem|ba zug|N nach|pr zürich.|N",
+      "Mein|po kleiner|A bruder|N freut|V sich|rf auf|pr seinen|po geburtstag.|N",
+      "Die|ba katze,|N die|rl auf|pr dem|ba sofa|N schläft,|V gehört|V unserer|po nachbarin.|N",
+      "Gestern|ad kauften|V wir|pe drei|za frische|A brote|N und|ko einen|ua kuchen.|N",
+      "Niemand|in wusste,|V dass|ko der|ba lehrer|N heute|ad krank|A ist.|V",
+      "Im|pr+ba winter|N liegt|V oft|ad tiefer|A schnee|N auf|pr den|ba hohen|A bergen.|N",
+      "Hurra,|ij wir|pe haben|V das|ba spiel|N gewonnen!|V",
+      "Welches|it tier|N lebt|V im|pr+ba wald|N und|ko frisst|V nüsse?|N",
+      "Ich|pe wasche|V mich|rf jeden|in morgen|N mit|pr kaltem|A wasser.|N",
+      "Dieser|de rote|A ballon|N fliegt|V langsam|A über|pr das|ba dorf.|N",
+      "Emil|N baut|V ein|ua flugzeug,|N das|rl sehr|ad schnell|A fliegen|V kann.|V",
+      "Meine|po schwester|N und|ko ich|pe spielen|V manchmal|ad im|pr+ba garten.|N",
+      "Weil|ko es|pe stark|A regnet,|V bleiben|V alle|in kinder|N im|pr+ba schulhaus.|N",
+      "Vor|pr dem|ba haus|N steht|V ein|ua altes|A velo|N mit|pr zwei|za platten|A reifen.|N",
+      "Der|ba hund|N bellt|V laut,|A aber|ko er|pe beisst|V nie.|ad",
+      "Jemand|in hat|V etwas|in auf|pr die|ba wandtafel|N geschrieben.|V",
+      "Bern|N ist|V die|ba hauptstadt|N der|ba schweiz.|N",
+      "Pfui,|ij diese|de suppe|N schmeckt|V mir|pe überhaupt|ad nicht!|ad",
+      "Hinter|pr unserem|po schulhaus|N wachsen|V vier|za alte|A bäume.|N",
+      "Sie|pe gibt|V ihm|pe das|ba buch,|N das|rl er|pe gestern|ad vergessen|V hat.|V",
+      "Der|ba jet|N startet|V vom|pr+ba flugplatz|N und|ko steigt|V steil|A in|pr den|ba blauen|A himmel.|N",
+      "Was|it möchtest|V du|pe heute|ad zum|pr+ba nachtessen|N kochen?|V",
+      "Jenes|de haus|N dort|ad gehört|V einem|ua berühmten|A sänger.|N",
+      "Wir|pe treffen|V uns|rf nach|pr der|ba schule|N beim|pr+ba brunnen.|N"
     ] }
   ];
   var LISTS = ALL_LISTS;
@@ -457,6 +486,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   var selected = [];
   function loadSel() {
     try { var s = JSON.parse(localStorage.getItem(KEY + "-sel")); if (s && s.length) selected = s.filter(listByKey); } catch (e) {}
+    try {   // neu dazugekommene Übungen sind automatisch ausgewählt
+      var known = JSON.parse(localStorage.getItem(KEY + "-known")) || [];
+      LISTS.forEach(function (l) { if (selected.length && known.length && known.indexOf(l.key) < 0 && selected.indexOf(l.key) < 0) selected.push(l.key); });
+      localStorage.setItem(KEY + "-known", JSON.stringify(LISTS.map(function (l) { return l.key; })));
+    } catch (e) {}
     if (!selected.length) selected = LISTS.map(function (l) { return l.key; });
   }
   function saveSel() { try { localStorage.setItem(KEY + "-sel", JSON.stringify(selected)); } catch (e) {} }
