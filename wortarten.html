@@ -248,6 +248,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     <p id="ask" class="ask" aria-live="polite"></p>
     <div id="choices" class="choices main"></div>
     <p id="feedback" class="feedback" aria-live="polite"></p>
+    <button id="btn-why" class="ghost" type="button" hidden>💡 Warum ist das falsch?</button>
+    <p id="why" class="spick" hidden></p>
     <button id="btn-go" class="primary" type="button" hidden>Weiter</button>
     <details class="spick" id="spick-quiz"></details>
     <div class="tools">
@@ -313,6 +315,35 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
      a/b        = beide Antworten zählen als richtig (Streitfälle)
      vz:anzeigen = Verbzusatz; zählt als Partikel (Adverb oder Präposition) oder als Verb, mit Hinweis auf das Verb */
   var ALL_LISTS = [
+    { key: "stolper", title: "Emils Stolpersteine", sub: "27 Sätze: Adverbien, Konjunktionen, Adjektive beim Verb, Nomen auf -ung", s: [
+      "Der|ba film|N war|V leider|ad sehr|ad langweilig.|A",
+      "Warum|ad kommst|V du|pe heute|ad schon|ad wieder|ad zu|ad spät?|A",
+      "Wenn|ko es|pe morgen|ad regnet,|V bleiben|V wir|pe hier.|ad",
+      "Die|ba lösung|N der|ba aufgabe|N ist|V nicht|ad schwierig.|A",
+      "Ich|pe glaube,|V dass|ko der|ba hund|N niemals|ad beisst.|V",
+      "Weshalb|ad ist|V die|ba suppe|N immer|ad kalt?|A",
+      "Der|ba junge|N rennt|V schneller|A als|ko sein|po bruder.|N",
+      "Die|ba erfindung|N des|ba telefons|N war|V damals|ad wichtig.|A",
+      "Woher|ad weisst|V du,|pe dass|ko die|ba prüfung|N morgen|ad stattfindet?|V",
+      "Sie|pe ist|V fast|ad so|ad gross|A wie|ko ihre|po mutter.|N",
+      "Wegen|pr der|ba kälte|N blieben|V wir|pe gestern|ad drinnen.|ad",
+      "Das|ba wetter|N wurde|V am|pr+ba abend|N schlecht.|A",
+      "Er|pe schläft|V nie|ad ohne|pr sein|po kissen.|N",
+      "Die|ba vorstellung|N beginnt|V bald,|ad deshalb|ad rennen|V wir.|pe",
+      "Mit|pr grosser|A vorsicht|N öffnete|V sie|pe die|ba alte|A türe.|N",
+      "Der|ba bub|N ist|V treu|A und|ko ehrlich,|A aber|ko manchmal|ad faul.|A",
+      "Welchen|it pullover|N trägst|V du|pe morgen|ad in|pr der|ba schule?|N",
+      "Unser|po lehrer|N erklärt|V die|ba rechnung|N noch|ad einmal.|ad",
+      "Dort|ad oben|ad fliegt|V ein|ua helikopter|N über|pr den|ba see.|N",
+      "Als|ko der|ba zug|N kam,|V standen|V wir|pe bereits|ad am|pr+ba bahnhof.|N",
+      "Die|ba sicht|N vom|pr+ba gipfel|N war|V heute|ad wunderbar.|A",
+      "Mein|po vater|N kocht|V oft,|ad weil|ko er|pe gern|ad isst.|V",
+      "Die|ba heizung|N funktioniert|V kaum,|ad darum|ad ist|V es|pe hier|ad kalt.|A",
+      "Ihr|po neues|A velo|N fährt|V gut|A und|ko sieht|V toll|A aus.|vz:aussehen",
+      "Niemand|in weiss,|V wo|ad der|ba schlüssel|N jetzt|ad ist.|V",
+      "Trotzdem|ad ging|V die|ba wanderung|N ohne|pr pause|N weiter.|vz:weitergehen",
+      "Dieser|de weg|N ist|V länger,|A doch|ko/ad er|pe ist|V auch|ad schöner.|A"
+    ] },
     { key: "u23", title: "Übung 23", s: [
       "Ein|ua bleiches|A gesicht|N kann|V ein|ua zeichen|N für|pr mangelernährung|N sein.|V",
       "Beim|pr+ba hochsprung|N fiel|V ihm|pe ein|ua/za zahn|N heraus.|vz:herausfallen",
@@ -625,6 +656,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     $("count").textContent = "Satz " + (idx + 1) + " von " + tasks.length + " · " + tasks[idx].list;
     $("feedback").className = "feedback"; $("feedback").textContent = "";
     $("btn-go").hidden = true;
+    hideWhy();
     $("spick-quiz").open = false;
     var dots = $("dots").children;
     for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("now", i === idx);
@@ -655,9 +687,66 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       box.appendChild(b);
     });
   }
+  /* Erklärungen für den Knopf «Warum ist das falsch?»: zuerst, warum die gewählte Antwort nicht passt, dann ein Tipp (die Probe) */
+  var NOT1 = {
+    N: function (w) { return "Ein Nomen hat einen Artikel (der, die, das) und bezeichnet ein Lebewesen, ein Ding oder etwas Gedachtes. Vor «" + w + "» passt hier kein Artikel."; },
+    V: function (w) { return "Ein Verb kann man in eine andere Person oder Zeit setzen (ich gehe, du gehst, er ging). Mit «" + w + "» geht das hier nicht."; },
+    A: function (w) { return "Ein Adjektiv kann man steigern (schön, schöner) oder zwischen Artikel und Nomen stellen (der schöne Tag). Mit «" + w + "» geht das nicht."; },
+    Pro: function (w) { return "Ein Pronomen begleitet oder ersetzt ein Nomen, und man kann es verändern (dieser, diese, diesem). «" + w + "» tut das hier nicht."; },
+    P: function (w) { return "Eine Partikel bleibt immer gleich. «" + w + "» kann man aber verändern."; }
+  };
+  var TIP1 = {
+    N: "Probiere einen Artikel davor: der, die oder das?",
+    V: "Setze das Wort in eine andere Person oder Zeit.",
+    A: "Kann man das Wort steigern? Passt es zwischen Artikel und Nomen?",
+    Pro: "Das Wort begleitet oder ersetzt ein Nomen und lässt sich verändern.",
+    P: "Das Wort bleibt immer gleich – man kann es nicht verändern."
+  };
+  var DEF2 = {
+    ba: "Der bestimmte Artikel ist der, die, das (auch dem, den, des) vor einem Nomen.",
+    ua: "Der unbestimmte Artikel ist ein, eine (auch einen, einem, einer) vor einem Nomen.",
+    pe: "Ein Personalpronomen steht für eine Person oder Sache: ich, du, er, sie, es, wir, ihr – mir, dich, ihm, ihn.",
+    po: "Ein Possessivpronomen zeigt, wem etwas gehört: mein, dein, sein, ihr, unser, euer.",
+    "in": "Ein Indefinitpronomen meint etwas Unbestimmtes: man, jemand, niemand, nichts, etwas, alle, kein, jeder, manche.",
+    it: "Ein Interrogativpronomen ist ein Fragewort, das man verändern kann: wer, was, welcher.",
+    rf: "Ein Reflexivpronomen bezieht sich zurück auf die Person, die etwas tut: sich, mich, dich, uns, euch.",
+    rl: "Ein Relativpronomen steht nach einem Komma und bezieht sich auf das Nomen davor: der, die, das, welcher.",
+    za: "Ein Zahlpronomen ist eine Zahl: zwei, drei, zehn, hundert.",
+    de: "Ein Demonstrativpronomen zeigt auf etwas hin: dieser, jener, derselbe.",
+    ad: "Ein Adverb sagt wann, wo, wie oder warum: gestern, hier, sehr, nie, deshalb.",
+    ko: "Eine Konjunktion verbindet Wörter oder Sätze: und, aber, weil, dass, wenn, als.",
+    pr: "Eine Präposition steht vor einem Nomen oder Pronomen: auf dem Tisch, mit ihm, für dich, wegen dem Regen.",
+    ij: "Eine Interjektion ist ein Ausruf: uff, päng, wäh, hurra."
+  };
+  var TIP2 = {
+    ba: "Es ist eine Form von der, die, das und steht vor einem Nomen.",
+    ua: "Es ist eine Form von ein, eine und steht vor einem Nomen.",
+    pe: "Das Wort steht anstelle einer Person oder Sache.",
+    po: "Das Wort zeigt, wem etwas gehört.",
+    "in": "Das Wort meint jemanden oder etwas Unbestimmtes.",
+    it: "Mit dem Wort wird gefragt.",
+    rf: "Das Wort bezieht sich zurück auf die Person, die etwas tut.",
+    rl: "Das Wort steht nach einem Komma und bezieht sich auf das Nomen davor.",
+    za: "Das Wort ist eine Zahl.",
+    de: "Das Wort zeigt auf etwas hin.",
+    ad: "Das Wort sagt etwas über wann, wo, wie oder warum.",
+    ko: "Das Wort verbindet Wörter oder Sätze.",
+    pr: "Das Wort steht vor einem Nomen oder Pronomen und gehört zu ihm.",
+    ij: "Das Wort ist ein Ausruf."
+  };
+  var whyText = "";
+  function explain(k) {
+    var p = cur().parts[part];
+    if (stage === 1) return NOT1[k](p.w) + " Tipp: " + TIP1[INFO[p.acc[0]].main];
+    var c = p.acc.filter(function (a) { return INFO[a].main === subOf; })[0];
+    return DEF2[k] + " Das passt nicht zu «" + p.w + "». Tipp: " + TIP2[c];
+  }
+  function hideWhy() { $("btn-why").hidden = true; $("why").hidden = true; }
   function wrong(btn) {
     var t = cur();
     if (!t.err) { t.err = true; }
+    whyText = explain(btn.getAttribute("data-k"));
+    $("why").hidden = true; $("btn-why").hidden = false;
     btn.disabled = true; btn.className = "no";
     $("feedback").className = "feedback no"; $("feedback").textContent = "Das stimmt nicht. Überleg nochmal.";
   }
@@ -665,6 +754,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     if (sentenceDone || btn.disabled) return;
     var k = btn.getAttribute("data-k"), t = cur(), p = t.parts[part];
     $("feedback").className = "feedback"; $("feedback").textContent = "";
+    hideWhy();
     if (stage === 1) {
       var fits = p.acc.filter(function (a) { return INFO[a].main === k; });
       if (!fits.length) { wrong(btn); return; }
@@ -742,6 +832,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   $("btn-none").addEventListener("click", function () { selected = []; saveSel(); renderLists(); });
   $("choices").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(b); });
   $("btn-go").addEventListener("click", next);
+  $("btn-why").addEventListener("click", function () { $("why").textContent = whyText; $("why").hidden = false; $("btn-why").hidden = true; });
   $("btn-stop").addEventListener("click", function () { finish(true); });
   $("btn-again").addEventListener("click", newRound);
   $("btn-menu").addEventListener("click", toMenu);
