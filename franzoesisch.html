@@ -87,6 +87,7 @@ p { margin: 0; }
 .soft { color: var(--ink-soft); }
 .back { font-weight: 700; color: var(--ink-soft); text-decoration: none; }
 .back:hover { text-decoration: underline; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; display: block; text-align: left; margin-bottom: 8px; }
 a { color: inherit; }
 
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -131,6 +132,23 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .list span { display: block; font-size: 0.85rem; color: var(--ink-soft); }
 .list .n { margin-left: auto; flex: none; font-family: var(--font-display); font-weight: 700; color: var(--ink-soft); font-size: 0.95rem; }
 .list:active { transform: translateY(1px); }
+/* Zeile: Kachel (Auswahl) + Lern-Button rechts */
+.lrow { display: flex; gap: 8px; align-items: stretch; }
+.lrow .list { flex: 1; min-width: 0; }
+.learn-btn {
+  flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--surface); color: var(--ink); border: 3px solid var(--edge); border-radius: 16px; padding: 6px 4px;
+  font-size: 1.5rem; line-height: 1;
+}
+.learn-btn small { font-size: 0.7rem; font-weight: 700; color: var(--ink-soft); }
+.learn-btn:active { transform: translateY(1px); }
+/* Lernansicht: Wörter mit Lösung zum Einprägen */
+.vocab { width: 100%; border-collapse: collapse; background: var(--surface); border: 3px solid var(--edge); border-radius: 16px; overflow: hidden; margin: 6px 0 16px; }
+.vocab th, .vocab td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--edge); vertical-align: top; font-size: 1.05rem; }
+.vocab th { font-family: var(--font-display); font-weight: 800; color: var(--ink-soft); font-size: 0.9rem; }
+.vocab tr:last-child td { border-bottom: 0; }
+.vocab td.fr { font-weight: 700; }
+.vocab td.fr small { display: block; font-weight: 400; color: var(--ink-soft); font-size: 0.85rem; }
 .row { display: flex; gap: 10px; }
 .row .ghost { width: auto; flex: 1; }
 .best { background: var(--surface); border: 2px dashed var(--edge); border-radius: 14px; padding: 10px 14px; }
@@ -218,6 +236,15 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     <div id="levels-start" class="levels" hidden></div>
   </section>
 
+  <section id="learn" hidden>
+    <button id="btn-learn-back" class="back linkbtn" type="button">← Zur Auswahl</button>
+    <h2 id="learn-title"></h2>
+    <p id="learn-sub" class="soft"></p>
+    <table class="vocab"><thead><tr><th>Deutsch</th><th id="learn-lang">Französisch</th></tr></thead><tbody id="learn-body"></tbody></table>
+    <button id="btn-learn-go" class="primary" type="button">Diese Liste üben</button>
+    <button id="btn-learn-back2" class="ghost" type="button">Zur Auswahl</button>
+  </section>
+
   <section id="quiz" hidden>
     <div class="progress">
       <p id="count" class="soft">Wort 1 von 10</p>
@@ -286,7 +313,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   var KEY = "franz";
   var FAST_MS = 300000;   // 10 Wörter fehlerfrei in unter 5 Minuten getippt = Feuerwerk (Schreiben braucht länger als Auswählen)
   var $ = function (id) { return document.getElementById(id); };
-  var screens = { start: $("start"), quiz: $("quiz"), result: $("result") };
+  var screens = { start: $("start"), learn: $("learn"), quiz: $("quiz"), result: $("result") };
+  var LANG_NAME = "Französisch";
 
   function show(name) { for (var k in screens) screens[k].hidden = (k !== name); }
   function fmtTime(ms) { var s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
@@ -316,10 +344,27 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
         if (i >= 0) selected.splice(i, 1); else selected.push(l.key);
         saveSel(); renderLists();
       });
-      box.appendChild(b);
+      var row = document.createElement("div"); row.className = "lrow";
+      var lb = document.createElement("button");
+      lb.type = "button"; lb.className = "learn-btn"; lb.setAttribute("aria-label", "Lösungen ansehen: " + l.title);
+      lb.innerHTML = '📖<small>Lösungen</small>';
+      lb.addEventListener("click", function () { showLearn(l); });
+      row.appendChild(b); row.appendChild(lb); box.appendChild(row);
     });
     $("btn-start").disabled = selected.length === 0;
     $("selrow").hidden = LISTS.length < 2;
+  }
+  /* ---------- Lernansicht: alle Wörter einer Liste mit Lösung ---------- */
+  var learnList = null;
+  function showLearn(l) {
+    learnList = l;
+    $("learn-title").textContent = l.title; $("learn-sub").textContent = l.sub || "";
+    $("learn-lang").textContent = LANG_NAME;
+    $("learn-body").innerHTML = l.words.map(function (w) {
+      var alt = Array.isArray(w[2]) && w[2].length ? "<small>auch: " + w[2].map(esc).join(", ") + "</small>" : "";
+      return "<tr><td>" + esc(w[0]) + '</td><td class="fr" lang="' + (LANG_NAME === "Englisch" ? "en" : "fr") + '">' + esc(w[1]) + alt + "</td></tr>";
+    }).join("");
+    show("learn"); window.scrollTo(0, 0);
   }
   function selKey() {   // Schlüssel für den Bestwert: eine Liste -> ihr key, alle -> "alle", sonst Kombination
     if (selected.length === LISTS.length) return "alle";
@@ -420,13 +465,15 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   /* ---------- Antworten vergleichen ----------
-     Stufe A (richtig):       gleich bis auf Gross/Klein, Leerzeichen, Satzzeichen, Apostroph-Form, œ/oe
+     Stufe A (richtig):       gleich bis auf Gross/Klein, Leerzeichen, Satzzeichen, Apostroph- und Strich-Form, œ/oe
      Stufe B (fast richtig):  zusätzlich ohne Akzente, Bindestriche und Apostrophe gleich -> zählt als richtig, Schreibweise wird gezeigt
      Alles andere ist falsch. Keine Tippfehler-Toleranz: beim Wörtlilernen zählt die Schreibweise.
      Hilfe (Artikel + 2 Buchstaben): das Wort zählt bei richtiger Antwort als richtig, wird aber orange mit 💡 markiert. */
   function base(s) {
     return String(s).toLowerCase()
       .replace(/[’‘`´]/g, "'").replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .replace(/[\u2010-\u2015\u2212\u2043\ufe63\uff0d]/g, "-").replace(/\u00ad/g, "")   // lange Striche (iPad-Autokorrektur) = Bindestrich
+      .replace(/\s*-\s*/g, "-")
       .replace(/…/g, " ").replace(/\.\.\./g, " ")
       .replace(/[.!?,;:«»"]/g, "")
       .replace(/\s*'\s*/g, "'")
@@ -451,12 +498,27 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     (extra || []).forEach(expand);
     return out;
   }
+  /* Platzhalter "…" in der Lösung (z.B. "I'm … years old."): an seiner Stelle zählt auch jede Zahl,
+     als Ziffern ("8") oder ausgeschrieben in der Trainersprache ("eight", "twenty-one"). */
+  var NUM_WORDS = {
+    en: { u: "one|two|three|four|five|six|seven|eight|nine", t: "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety",
+          s: "zero|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|a hundred|one hundred|hundred" },
+    fr: { u: "un|une|deux|trois|quatre|cinq|six|sept|huit|neuf", t: "vingt|trente|quarante|cinquante|soixante",
+          s: "zero|dix|onze|douze|treize|quatorze|quinze|seize|dix sept|dix huit|dix neuf|soixante dix|quatre vingt|quatre vingts|quatre vingt dix|cent" }
+  };
+  var NUM_RE = (function () {
+    var w = NUM_WORDS[($("in-fr").getAttribute("lang") || "en").slice(0, 2)] || NUM_WORDS.en;
+    var any = "(?:\\d+|(?:" + w.t + ")(?:[ -](?:et )?(?:" + w.u + "))?|" + w.s + "|" + w.u + ")";
+    return new RegExp("(^| )" + any + "(?= |$)", "g");
+  })();
+  function noNum(s) { return s.replace(/-/g, " ").replace(NUM_RE, "$1").replace(/\s+/g, " ").trim(); }
+  function hasGap(v) { return /…|\.\.\./.test(v); }
   function grade(input, item) {   // 2 = richtig, 1 = fast richtig (Akzente/Bindestrich), 0 = falsch
     var a = base(input), al = loose(input);
     if (!a) return 0;
     var vs = item.acc;
-    for (var i = 0; i < vs.length; i++) if (a === base(vs[i])) return 2;
-    for (var j = 0; j < vs.length; j++) if (al === loose(vs[j])) return 1;
+    for (var i = 0; i < vs.length; i++) if (a === base(vs[i]) || (hasGap(vs[i]) && noNum(a) === noNum(base(vs[i])))) return 2;
+    for (var j = 0; j < vs.length; j++) if (al === loose(vs[j]) || (hasGap(vs[j]) && noNum(al) === noNum(loose(vs[j])))) return 1;
     return 0;
   }
 
@@ -622,6 +684,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
   /* ---------- Steuerung ---------- */
   $("btn-start").addEventListener("click", newRound);
+  $("btn-learn-back").addEventListener("click", function () { toMenu(); window.scrollTo(0, 0); });
+  $("btn-learn-back2").addEventListener("click", function () { toMenu(); window.scrollTo(0, 0); });
+  $("btn-learn-go").addEventListener("click", function () { if (!learnList) return; selected = [learnList.key]; saveSel(); newRound(); });
   $("btn-all").addEventListener("click", function () { selected = LISTS.map(function (l) { return l.key; }); saveSel(); renderLists(); });
   $("btn-none").addEventListener("click", function () { selected = []; saveSel(); renderLists(); });
   $("btn-check").addEventListener("click", check);
