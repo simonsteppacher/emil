@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emils Rhythmus-Trainer</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --accent:#e2572b; --accent2:#2f6fdb; --good:#1f9d55; --ok:#e09b00; --bad:#d64545;
+    --soft:#fde6dc; --line:#e5e1d8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--accent);color:#fff}
+  header a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;opacity:.9}
+  header h1{margin:0;font-size:22px;flex:1}
+  main{max-width:900px;margin:0 auto;padding:18px 14px 60px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .tile{background:var(--card);border-radius:18px;padding:22px 20px;box-shadow:0 2px 0 var(--line);cursor:pointer;border:2px solid transparent}
+  .tile:hover{border-color:var(--accent)}
+  .tile .ic{font-size:40px}
+  .tile h2{margin:8px 0 6px;font-size:20px}
+  .tile p{margin:0;color:var(--muted);font-size:15px;line-height:1.4}
+  .card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 0 var(--line);margin-bottom:14px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .between{justify-content:space-between}
+  button{font:inherit;border:0;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;cursor:pointer;
+    background:#eee9df;color:var(--ink);touch-action:manipulation}
+  button.primary{background:var(--accent);color:#fff}
+  button.blue{background:var(--accent2);color:#fff}
+  button.small{padding:8px 12px;font-size:15px}
+  button.sel{outline:3px solid var(--accent);background:var(--soft)}
+  button:disabled{opacity:.4;cursor:default}
+  .back{background:none;padding:4px 0;color:var(--accent2);font-size:16px}
+  h2.sec{margin:4px 0 12px;font-size:22px}
+  .hint{color:var(--muted);font-size:15px;line-height:1.45;margin:6px 0 0}
+  label.tog{display:flex;align-items:center;gap:6px;font-size:16px;background:#f3efe7;padding:8px 12px;border-radius:12px;cursor:pointer;user-select:none}
+  label.tog input{width:20px;height:20px}
+  .tempo{display:flex;align-items:center;gap:8px;font-size:16px}
+  .tempo input{width:130px}
+  .sheetbtns button{min-width:52px}
+  .notation{width:100%;height:auto;display:block}
+  .notation .staff{stroke:#333;stroke-width:1.6}
+  .notation .note ellipse{fill:var(--ink)}
+  .notation .note line{stroke:var(--ink);stroke-width:2.2}
+  .notation .beam{fill:var(--ink)}
+  .notation .rest{stroke:var(--ink);stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .notation text.syl{font-size:17px;text-anchor:middle;fill:#555;font-weight:600}
+  .notation text.ts{font:bold 24px Georgia,serif;fill:var(--ink);text-anchor:middle}
+  .notation .beatbg{fill:transparent}
+  .notation .beatbg.on{fill:#fff1c9}
+  .notation .beatbg.right{fill:#dcf3e5}
+  .notation .beatbg.wrong{fill:#fbe0e0}
+  .notation .hl ellipse,.notation .hl line{fill:var(--accent);stroke:var(--accent)}
+  .notation .hl.rest{stroke:var(--accent)}
+  .notation text.syl.hl{fill:var(--accent);font-size:19px}
+  .notation .good ellipse{fill:var(--good)} .notation .good line{stroke:var(--good)}
+  .notation .ok ellipse{fill:var(--ok)} .notation .ok line{stroke:var(--ok)}
+  .notation .miss ellipse{fill:var(--bad)} .notation .miss line{stroke:var(--bad)}
+  .notation .slot{fill:#faf8f3;stroke:#b9b2a3;stroke-width:1.5;stroke-dasharray:5 4}
+  .notation .slot.cur{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:none;fill:#fff5ef}
+  .notation text.q{font-size:26px;fill:#b9b2a3;text-anchor:middle;font-weight:700}
+  .notation .tap{fill:var(--accent2)}
+  .notation .tap.extra{fill:var(--bad)}
+  .notation .curve{fill:none;stroke:#7d97c9;stroke-width:1.5}
+  .recItem{display:flex;gap:4px;align-items:center;background:#faf8f3;border-radius:12px;padding:4px}
+  .recItem button.rec{min-width:86px}
+  .recItem button.rec.live{background:var(--bad);color:#fff}
+  #micStatus b{color:var(--accent)}
+  .notation .clickable{fill:transparent;cursor:pointer}
+  #pad{margin-top:12px;height:150px;border-radius:20px;background:#e8eefc;border:3px dashed #9db5ea;display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:700;color:#4a6fb8;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+  #pad.armed{background:#dbe6ff;border-style:solid;border-color:var(--accent2)}
+  #pad.flash{background:#b8ccff}
+  .count{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:20}
+  .count span{font-size:140px;font-weight:800;color:var(--accent);opacity:.85;text-shadow:0 4px 0 #fff}
+  .result{font-size:18px;line-height:1.5}
+  .stars{font-size:34px;letter-spacing:4px}
+  .palette{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .palette button{background:#fff;border:2px solid var(--line);padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center}
+  .palette button:active{background:var(--soft)}
+  .palette svg{width:100%;max-width:130px;height:auto;margin-bottom:-14px}
+  .palette b{font-size:16px}
+  .els{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+  .el{background:#faf8f3;border-radius:14px;padding:10px;text-align:center}
+  .el h3{margin:4px 0;font-size:20px}
+  .el p{margin:0 0 8px;color:var(--muted);font-size:14px}
+  .pill{display:inline-block;background:#f3efe7;border-radius:999px;padding:4px 12px;font-weight:700}
+  .legend{font-size:14px;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 10px;vertical-align:-1px}
+  #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+  #confetti span{position:absolute;top:-40px;font-size:30px;animation:fall 2.2s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">← Lernseite</a>
+  <h1>🥁 Emils Rhythmus-Trainer</h1>
+</header>
+
+<main>
+  <!-- START -->
+  <section id="home">
+    <div class="tiles">
+      <div class="tile" data-go="read">
+        <div class="ic">👏</div>
+        <h2>Lesen &amp; Klatschen</h2>
+        <p>Rhythmus lesen, mit Taktsprache sprechen und auf dem Bildschirm mitklopfen. Mit allen 9 Rhythmen vom Vorbereitungsblatt.</p>
+      </div>
+      <div class="tile" data-go="dict">
+        <div class="ic">👂</div>
+        <h2>Hören &amp; Aufschreiben</h2>
+        <p>Einen 4/4-Takt anhören und aus vier Bausteinen zusammensetzen, wie in der Prüfung.</p>
+      </div>
+      <div class="tile" data-go="els">
+        <div class="ic">🧱</div>
+        <h2>Die 6 Bausteine</h2>
+        <p>Ta, Sa, Ta-te, Ta-te-ge, Ta-ga-te, Ta-ga-te-ge: anschauen und mit Taktsprache anhören.</p>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:16px">Tipp: Lautsprecher einschalten. Mit Bluetooth-Kopfhörern kommt der Ton verspätet an, dann stimmt die Auswertung beim Klopfen nicht.</p>
+  </section>
+
+  <!-- LESEN & KLATSCHEN -->
+  <section id="read" hidden>
+    <button class="back" data-go="home">← Übersicht</button>
+    <h2 class="sec">👏 Lesen &amp; Klatschen</h2>
+    <div class="card">
+      <div class="row sheetbtns" id="sheetBtns"></div>
+      <div class="row" style="margin-top:10px">
+        <label class="tog"><input type="checkbox" id="rSyl" checked> Silben zeigen</label>
+        <label class="tog"><input type="checkbox" id="rPulse"> Puls mitspielen</label>
+        <div class="tempo">Tempo <input type="range" id="rTempo" min="50" max="110" step="2" value="70"> <span id="rTempoV">70</span></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <span style="font-size:16px">Beim Anhören:</span>
+        <button class="small sel" data-klang="voice">🗣️ Taktsprache</button>
+        <button class="small" data-klang="both">🗣️ + 🥢 Klang</button>
+        <button class="small" data-klang="wood">🥢 nur Klang</button>
+        <label class="tog" id="ownTog" hidden><input type="checkbox" id="rOwn" checked> eigene Stimme</label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between"><span class="pill" id="rTitle">Blatt Nr. 1</span><span id="rBest"></span></div>
+      <div id="rNot" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="blue" id="rListen">▶ Anhören</button>
+        <button class="primary" id="rMic">🎤 Sprechen &amp; Klatschen</button>
+        <button id="rTap">👆 Klopfen</button>
+        <button id="rStop">■ Stopp</button>
+      </div>
+      <div id="micStatus" class="hint"></div>
+      <div id="pad" hidden>Hier klopfen (oder Leertaste)</div>
+      <div id="rResult" class="result" style="margin-top:12px"></div>
+      <p class="hint">So üben: 1. Still lesen und den Puls im Kopf zählen. 2. Mit Taktsprache sprechen. 3. Mit <b>▶ Anhören</b> kontrollieren. 4. <b>🎤 Sprechen &amp; Klatschen</b>: Nach dem Einzählen «1, 2, 3, 4» die Silben laut sprechen und dazu klatschen. Die Seite hört über das Mikrofon zu und vergleicht, ob jede Silbe zur richtigen Zeit kam. Ohne Mikrofon geht es mit <b>👆 Klopfen</b> auf dem Bildschirm.</p>
+      <p class="hint">Fürs Mikrofon: in einem ruhigen Raum üben, nicht zu nah ans iPad sprechen (etwa eine Armlänge) und deutlich «Ta – ga – te – ge» sprechen. Die Pausen («Sa») nur flüstern oder still denken. Die Seite erkennt, <i>wann</i> eine Silbe kommt. Ob es «ga» oder «te» war, kann sie nicht unterscheiden.</p>
+    </div>
+    <details class="card" id="recBox">
+      <summary style="font-weight:700;font-size:17px;cursor:pointer">🎙️ Eigene Stimme für die Taktsprache aufnehmen (freiwillig)</summary>
+      <p class="hint">Die Seite spricht die Silben mit einer Computerstimme. Klingt sie dir zu künstlich, kannst du die Silben selbst einsprechen. Tippe auf eine Silbe und sprich sie sofort kurz und deutlich. Die Aufnahme dauert eine Sekunde und bleibt auf diesem Gerät gespeichert.</p>
+      <div class="row" id="recBtns" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:10px"><button class="small" id="recClear">Aufnahmen löschen</button><span id="recMsg" class="hint"></span></div>
+    </details>
+  </section>
+
+  <!-- HÖREN & AUFSCHREIBEN -->
+  <section id="dict" hidden>
+    <button class="back" data-go="home">← Übersicht</button>
+    <h2 class="sec">👂 Hören &amp; Aufschreiben</h2>
+    <div class="card">
+      <div class="row">
+        <button class="small sel" data-lvl="easy">Einstieg (4 Bausteine)</button>
+        <button class="small" data-lvl="exam">Prüfung (alle 6)</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="tog"><input type="checkbox" id="dPulse"> Puls mitspielen</label>
+        <div class="tempo">Tempo <input type="range" id="dTempo" min="50" max="110" step="2" value="66"> <span id="dTempoV">66</span></div>
+      </div>
+    </div>
+    <div class="card" id="dGame">
+      <div class="row between"><span class="pill" id="dProg">Aufgabe 1 / 10</span><span class="pill" id="dScore">⭐ 0</span></div>
+      <div id="dNot" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="blue" id="dPlay">▶ Rhythmus anhören</button>
+        <button id="dMine" disabled>▶ Meine Lösung</button>
+      </div>
+      <div class="palette" id="palette"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="dDel">⌫ Löschen</button>
+        <button class="primary" id="dCheck" disabled>✔ Prüfen</button>
+        <button class="primary" id="dNext" hidden>Weiter →</button>
+      </div>
+      <div id="dFeedback" class="result" style="margin-top:10px"></div>
+      <p class="hint">Hör so oft zu, wie du willst. Tippe einen Baustein an, er kommt ins markierte Feld. Tippst du auf ein Feld, kannst du es neu belegen.</p>
+    </div>
+    <div class="card" id="dEnd" hidden></div>
+  </section>
+
+  <!-- BAUSTEINE -->
+  <section id="els" hidden>
+    <button class="back" data-go="home">← Übersicht</button>
+    <h2 class="sec">🧱 Die 6 Bausteine</h2>
+    <p class="hint" style="margin-bottom:12px">Jeder Baustein dauert genau einen Schlag. <b>▶</b> spielt ihn viermal hintereinander nach dem Einzählen.</p>
+    <div class="els" id="elList"></div>
+  </section>
+</main>
+
+<div class="count" id="count" hidden><span id="countN"></span></div>
+<div id="confetti"></div>
+
+<script>
+/* ---------- Bausteine ---------- */
+const EL = {
+  T:{name:'Ta',          syl:['Ta'],              dur:[4]},
+  S:{name:'Sa',          syl:['Sa'],              dur:[4], rest:true},
+  D:{name:'Ta-te',       syl:['Ta','te'],         dur:[2,2]},
+  E:{name:'Ta-te-ge',    syl:['Ta','te','ge'],    dur:[2,1,1]},
+  G:{name:'Ta-ga-te',    syl:['Ta','ga','te'],    dur:[1,1,2]},
+  F:{name:'Ta-ga-te-ge', syl:['Ta','ga','te','ge'],dur:[1,1,1,1]},
+};
+const EL_INFO = {
+  T:'Viertelnote: ein Schlag, ein Ton',
+  S:'Viertelpause: ein Schlag Stille',
+  D:'Zwei Achtel',
+  E:'Ein Achtel, zwei Sechzehntel',
+  G:'Zwei Sechzehntel, ein Achtel',
+  F:'Vier Sechzehntel',
+};
+/* Rhythmen vom Vorbereitungsblatt (je 2 Takte) */
+const SHEET = ['TDGSFTGT','DSETDFDT','TFDTDTGT','DFGSESDT','TSGSFEFG','DEFSDTSG','DFFSGSEE','ESGFGDSG','GSFSEEGD']
+  .map(s=>s.split(''));
+
+/* ---------- Notenbild (SVG) ---------- */
+function events(seq){
+  const ev=[]; let k=0;
+  seq.forEach((c,i)=>{
+    if(!c) return;
+    let p=0; const e=EL[c];
+    e.dur.forEach((d,j)=>{ ev.push({k:k++,beat:i,pos:i*4+p,slot:p,syl:e.syl[j],rest:!!e.rest,code:c,j}); p+=d; });
+  });
+  return ev;
+}
+function geom(n,o){
+  const bw=o.mini?100:106, x0=o.mini?8:54, gap=16;
+  const bx=i=>x0+i*bw+Math.floor(i/4)*gap;
+  const W=bx(n-1)+bw+(o.mini?6:22);
+  return {bw,x0,gap,bx,W,H:o.mini?108:(o.curve?160:(o.taps?124:108))};
+}
+function noteX(g,beat,slot){ return g.bx(beat)+14+slot*22; }
+
+function renderSVG(seq,o={}){
+  const p=o.prefix||'x', n=seq.length, g=geom(n,o), Y=60;
+  let s=`<svg class="notation" viewBox="0 0 ${g.W} ${g.H}" xmlns="http://www.w3.org/2000/svg">`;
+  for(let i=0;i<n;i++){
+    const cls=o.beatMarks&&o.beatMarks[i]?' '+o.beatMarks[i]:'';
+    s+=`<rect id="${p}b${i}" class="beatbg${cls}" x="${g.bx(i)}" y="4" width="${g.bw-4}" height="${g.H-8}" rx="10"/>`;
+  }
+  s+=`<line class="staff" x1="${o.mini?2:8}" y1="${Y}" x2="${g.W-(o.mini?2:8)}" y2="${Y}"/>`;
+  if(!o.mini){
+    s+=`<text class="ts" x="34" y="57">4</text><text class="ts" x="34" y="81">4</text>`;
+    for(let b=4;b<n;b+=4){ const x=g.bx(b)-g.gap/2-2; s+=`<line class="staff" x1="${x}" y1="40" x2="${x}" y2="80"/>`; }
+    const xe=g.bx(n-1)+g.bw+6;
+    s+=`<line class="staff" x1="${xe}" y1="40" x2="${xe}" y2="80"/><rect x="${xe+4}" y="40" width="5" height="40" fill="#333"/>`;
+  }
+  const ev=events(seq);
+  seq.forEach((c,i)=>{
+    if(!c){
+      const cur=o.cursor===i?' cur':'';
+      s+=`<rect class="slot${cur}" x="${g.bx(i)+6}" y="14" width="${g.bw-16}" height="62" rx="10"/>`;
+      s+=`<text class="q" x="${g.bx(i)+g.bw/2-4}" y="55">?</text>`;
+      return;
+    }
+    const mine=ev.filter(e=>e.beat===i);
+    if(EL[c].rest){
+      const e=mine[0], x=noteX(g,i,0)+2, m=o.noteMarks&&o.noteMarks[e.k]?' '+o.noteMarks[e.k]:'';
+      s+=`<path id="${p}n${e.k}" class="rest${m}" d="M${x-3} 38 L${x+6} 49 L${x-2} 58 L${x+7} 69 C${x-4} 64 ${x-6} 74 ${x+2} 80"/>`;
+      if(o.syl!==false) s+=`<text id="${p}s${e.k}" class="syl" x="${x+2}" y="100">Sa</text>`;
+      return;
+    }
+    const xs=mine.map(e=>noteX(g,i,e.slot));
+    mine.forEach((e,idx)=>{
+      const x=xs[idx], m=o.noteMarks&&o.noteMarks[e.k]?' '+o.noteMarks[e.k]:'';
+      s+=`<g id="${p}n${e.k}" class="note${m}"><ellipse cx="${x}" cy="${Y}" rx="7.6" ry="5.6" transform="rotate(-22 ${x} ${Y})"/>`+
+         `<line x1="${x+6.6}" y1="${Y-2}" x2="${x+6.6}" y2="18"/></g>`;
+      if(o.syl!==false) s+=`<text id="${p}s${e.k}" class="syl" x="${x+2}" y="100">${e.syl}</text>`;
+    });
+    if(mine.length>1){
+      const a=xs[0]+5.5, b=xs[xs.length-1]+7.7;
+      s+=`<rect class="beam" x="${a}" y="17" width="${b-a}" height="5.5"/>`;
+      let r=null;
+      if(c==='F') r=[0,3]; if(c==='E') r=[1,2]; if(c==='G') r=[0,1];
+      if(r){ const a2=xs[r[0]]+5.5, b2=xs[r[1]]+7.7; s+=`<rect class="beam" x="${a2}" y="25.5" width="${b2-a2}" height="5.5"/>`; }
+    }
+  });
+  if(o.clickSlots){
+    for(let i=0;i<n;i++) s+=`<rect class="clickable" data-slot="${i}" x="${g.bx(i)}" y="4" width="${g.bw-4}" height="${g.H-8}"/>`;
+  }
+  if(o.curve && o.curve.length){
+    const pts=o.curve.map(([pos,l])=>{ const beat=Math.max(0,Math.min(n-1,Math.floor(pos/4))); const fr=Math.max(-0.6,Math.min(4.6,pos-beat*4));
+      return (g.bx(beat)+14+fr*22+3).toFixed(1)+','+(154-l*28).toFixed(1); });
+    s+=`<polyline class="curve" points="${pts.join(' ')}"/>`;
+  }
+  if(o.taps){
+    o.taps.forEach(t=>{
+      const pos=t.pos; let beat=Math.max(0,Math.min(n-1,Math.floor((pos+0.6)/4))); let fr=pos-beat*4;
+      const x=g.bx(beat)+14+fr*22+3;
+      s+=`<path class="tap${t.extra?' extra':''}" d="M${x} 108 l-6 10 h12 z"/>`;
+    });
+  }
+  return s+'</svg>';
+}
+
+/* ---------- Audio ---------- */
+let AC=null, noiseBuf=null, run=0, raf=null, nodes=[];
+function ac(){
+  if(!AC){
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    const len=AC.sampleRate*0.05; noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+  }
+  if(AC.state!=='running') AC.resume();
+  return AC;
+}
+function env(g,t,peak,dec){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+dec); }
+function click(t,acc,soft){
+  const c=ac(), o=c.createOscillator(), g=c.createGain();
+  o.type='sine'; o.frequency.value=acc?1760:1180;
+  env(g,t,(soft?0.12:0.3)*(acc?1.2:1),0.05);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.07); nodes.push(o);
+}
+function tock(t,vol){
+  const c=ac(); vol=vol||1;
+  const o=c.createOscillator(), g=c.createGain(); o.type='triangle'; o.frequency.setValueAtTime(900,t); o.frequency.exponentialRampToValueAtTime(520,t+0.08);
+  env(g,t,0.55*vol,0.11); o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.13); nodes.push(o);
+  const nz=c.createBufferSource(), f=c.createBiquadFilter(), g2=c.createGain(); nz.buffer=noiseBuf; f.type='bandpass'; f.frequency.value=2500; f.Q.value=1.2;
+  env(g2,t,0.35*vol,0.03); nz.connect(f).connect(g2).connect(c.destination); nz.start(t); nz.stop(t+0.05); nodes.push(nz);
+}
+/* Zeit, die gerade aus dem Lautsprecher kommt (im AudioContext-Zeitmass) */
+function heardNow(perf){
+  const c=AC; if(!c) return 0;
+  if(c.getOutputTimestamp){
+    const ts=c.getOutputTimestamp();
+    if(ts && ts.contextTime>0 && ts.performanceTime>0){
+      const p=(perf!==undefined)?perf:performance.now();
+      return ts.contextTime+(p-ts.performanceTime)/1000;
+    }
+  }
+  return c.currentTime-(c.outputLatency||c.baseLatency||0);
+}
+function stopAll(){
+  run++; nodes.forEach(n=>{try{n.stop()}catch(e){}}); nodes=[];
+  cancelAnimationFrame(raf); document.querySelectorAll('.notation .hl').forEach(e=>e.classList.remove('hl'));
+  document.querySelectorAll('.notation .beatbg.on').forEach(e=>e.classList.remove('on'));
+  $('count').hidden=true;
+}
+/* spielt eine Folge; opts: bpm, countIn, pulse, sound, prefix, reps, onEnd */
+function play(seq,opts){
+  stopAll(); const r=run, c=ac();
+  const beat=60/opts.bpm, reps=opts.reps||1;
+  let t=c.currentTime+0.2; const counts=[];
+  if(opts.countIn!==false){ for(let i=0;i<4;i++){ click(t+i*beat,i===0); counts.push(t+i*beat); } t+=4*beat; }
+  const t0=t, ev=events(seq), all=[];
+  for(let rep=0;rep<reps;rep++){
+    const off=rep*seq.length*beat;
+    ev.forEach(e=>{ const tt=t0+off+e.pos*beat/4; all.push({...e,t:tt});
+      const snd=opts.sound===undefined?'wood':opts.sound;
+      if(!e.rest && (snd==='wood'||snd==='both')) tock(tt, snd==='both'?0.45:1);
+      if(snd==='voice'||snd==='both') speak(e.syl,tt,beat/4,e.rest); });
+    if(opts.pulse) for(let i=0;i<seq.length;i++) click(t0+off+i*beat,i%4===0,true);
+  }
+  const end=t0+reps*seq.length*beat, p=opts.prefix;
+  let lastK=-1, lastB=-1;
+  const loop=()=>{
+    if(r!==run) return;
+    const now=heardNow();
+    // Einzählen
+    const ci=counts.filter(x=>x<=now).length;
+    if(ci>0 && now<t0){ $('count').hidden=false; $('countN').textContent=ci; } else $('count').hidden=true;
+    // Hervorheben
+    if(p && now>=t0 && now<end){
+      let cur=null; for(const e of all){ if(e.t<=now+0.01) cur=e; else break; }
+      if(cur && cur.k!==lastK){
+        document.querySelectorAll(`#${p}wrap .hl`).forEach(x=>x.classList.remove('hl'));
+        const n=$(p+'n'+cur.k), s=$(p+'s'+cur.k); if(n) n.classList.add('hl'); if(s) s.classList.add('hl'); lastK=cur.k;
+      }
+      const b=Math.floor((now-t0)/beat)%seq.length;
+      if(b!==lastB){ document.querySelectorAll(`#${p}wrap .beatbg.on`).forEach(x=>x.classList.remove('on')); const bb=$(p+'b'+b); if(bb) bb.classList.add('on'); lastB=b; }
+    }
+    if(now>end+0.05){
+      document.querySelectorAll(`#${p}wrap .hl, #${p}wrap .beatbg.on`).forEach(x=>{x.classList.remove('hl');x.classList.remove('on')});
+      $('count').hidden=true; if(opts.onEnd) opts.onEnd(); return;
+    }
+    raf=requestAnimationFrame(loop);
+  };
+  raf=requestAnimationFrame(loop);
+  return {t0,end,beat,events:all};
+}
+
+/* ---------- Hilfen ---------- */
+const $=id=>document.getElementById(id);
+const store={get(){try{return JSON.parse(localStorage.getItem('emil-rhythmus')||'{}')}catch(e){return {}}},
+             set(v){try{localStorage.setItem('emil-rhythmus',JSON.stringify(v))}catch(e){}}};
+function confetti(){
+  const box=$('confetti'), em=['🎉','⭐','🥁','👏','🎵','✨'];
+  for(let i=0;i<28;i++){ const s=document.createElement('span'); s.textContent=em[i%em.length];
+    s.style.left=Math.random()*100+'vw'; s.style.animationDelay=(Math.random()*0.8)+'s'; box.appendChild(s); setTimeout(()=>s.remove(),3200); }
+}
+function show(id){ stopAll(); ['home','read','dict','els'].forEach(s=>$(s).hidden=(s!==id)); window.scrollTo(0,0);
+  if(id==='read') drawRead(); if(id==='dict' && !D.target) newRound(); if(id==='els') drawEls(); }
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+function bindTempo(inp,lab){ $(inp).addEventListener('input',()=>$(lab).textContent=$(inp).value); }
+bindTempo('rTempo','rTempoV'); bindTempo('dTempo','dTempoV');
+
+/* ---------- Zufallsrhythmen ---------- */
+function rnd(a){ return a[Math.floor(Math.random()*a.length)]; }
+function randBar(set){
+  for(;;){
+    const bar=[0,1,2,3].map(()=>rnd(set));
+    const rests=bar.filter(c=>c==='S').length;
+    if(rests>1) continue;
+    if(new Set(bar).size<2) continue;
+    if(set.length>4 && !bar.some(c=>c==='E'||c==='G'||c==='F')) continue;
+    return bar;
+  }
+}
+const SET_ALL=['T','T','S','D','D','E','E','G','G','F','F'];
+const SET_EASY=['T','T','S','D','D','F'];
+
+/* ---------- Lesen & Klatschen ---------- */
+const R={idx:0, seq:SHEET[0], marks:null, taps:null, curve:null, armed:false, session:null, tapList:[], klang:'voice'};
+(function(){
+  const box=$('sheetBtns');
+  SHEET.forEach((_,i)=>{ const b=document.createElement('button'); b.className='small'; b.dataset.i=i; b.textContent=(i+1)+'.'; box.appendChild(b); });
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return; stopAll(); R.armed=false; $('pad').classList.remove('armed');
+    R.idx=+b.dataset.i; R.seq=SHEET[R.idx];
+    R.marks=null; R.taps=null; R.curve=null; $('rResult').innerHTML=''; drawRead();
+  });
+})();
+function bestStars(){ return (store.get().sheet||{}); }
+function drawRead(){
+  document.querySelectorAll('#sheetBtns button').forEach(b=>{
+    const i=b.dataset.i; b.classList.toggle('sel', (i==='rnd'&&R.idx===-1)||(+i===R.idx&&i!=='rnd'));
+    if(i!=='rnd'){ const st=bestStars()[i]; b.textContent=(+i+1)+'.'+(st?' '+'⭐'.repeat(st):''); }
+  });
+  $('rTitle').textContent=R.idx>=0?`Blatt Nr. ${R.idx+1}`:'Zufallsrhythmus';
+  const st=R.idx>=0?bestStars()[R.idx]:0; $('rBest').textContent=st?`Bestes Ergebnis: ${'⭐'.repeat(st)}`:'';
+  $('rNot').innerHTML=`<div id="rwrap">${renderSVG(R.seq,{prefix:'r',syl:$('rSyl').checked,noteMarks:R.marks,taps:R.taps,curve:R.curve})}</div>`;
+}
+$('rSyl').addEventListener('change',drawRead);
+$('rStop').addEventListener('click',()=>{stopAll(); R.armed=false; MIC.collect=false; $('pad').classList.remove('armed'); $('micStatus').innerHTML='';});
+$('rListen').addEventListener('click',async()=>{
+  R.armed=false; $('pad').classList.remove('armed'); ac();
+  if(R.klang!=='wood') await ensureSynth();
+  play(R.seq,{bpm:+$('rTempo').value,pulse:$('rPulse').checked,prefix:'r',sound:R.klang});
+});
+document.querySelectorAll('[data-klang]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-klang]').forEach(x=>x.classList.toggle('sel',x===b)); R.klang=b.dataset.klang;
+}));
+$('rTap').addEventListener('click',()=>{
+  $('pad').hidden=false; $('micStatus').innerHTML='';
+  R.marks=null; R.taps=null; R.curve=null; $('rResult').innerHTML=''; drawRead();
+  R.tapList=[];
+  const sess=play(R.seq,{bpm:+$('rTempo').value,pulse:$('rPulse').checked,sound:false,prefix:'r',
+    onEnd:()=>{ setTimeout(()=>{ if(R.session===sess){ R.armed=false; $('pad').classList.remove('armed'); evaluate(sess,R.tapList,'tap'); } },350); }});
+  R.session=sess; R.armed=true; $('pad').classList.add('armed');
+  $('pad').textContent='Hier klopfen (oder Leertaste)';
+});
+function registerTap(perf){
+  const pad=$('pad'); pad.classList.add('flash'); setTimeout(()=>pad.classList.remove('flash'),90);
+  if(!R.armed||!AC) return;
+  R.tapList.push(heardNow(perf));
+}
+$('pad').addEventListener('pointerdown',e=>{ e.preventDefault(); ac(); registerTap(e.timeStamp>0&&e.timeStamp<performance.now()+50?e.timeStamp:performance.now()); });
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space' && !$('read').hidden){ e.preventDefault(); if(!e.repeat) registerTap(performance.now()); }
+});
+function evaluate(sess,times,kind,extraInfo){
+  const s16=sess.beat/4, tolGood=Math.min(0.075,0.36*s16), tolOk=Math.min(0.15,0.5*s16);
+  const exp=sess.events.filter(e=>!e.rest), rests=sess.events.filter(e=>e.rest);
+  const taps=times.filter(t=>t>sess.t0-0.4 && t<sess.end+0.3).map(t=>({t,used:false}));
+  const marks={}; let good=0, ok=0; const diffs=[];
+  exp.forEach(e=>{
+    let best=null, bd=1e9;
+    taps.forEach(tp=>{ if(tp.used) return; const d=Math.abs(tp.t-e.t); if(d<bd){bd=d;best=tp;} });
+    if(best && bd<=tolOk){ best.used=true; diffs.push(best.t-e.t);
+      if(bd<=tolGood){ marks[e.k]='good'; good++; } else { marks[e.k]='ok'; ok++; } }
+    else marks[e.k]='miss';
+  });
+  // geflüstertes «Sa» auf einer Pause nicht als Fehler zählen
+  if(kind==='mic') taps.forEach(tp=>{ if(!tp.used && rests.some(r=>tp.t>=r.t-tolOk && tp.t<=r.t+sess.beat*0.6)) tp.ignored=true; });
+  const extra=taps.filter(t=>!t.used&&!t.ignored).length, n=exp.length, hit=good+ok;
+  R.marks=marks; R.taps=taps.map(tp=>({pos:(tp.t-sess.t0)/s16, extra:!tp.used&&!tp.ignored}));
+  drawRead();
+  let stars=0;
+  const sc=(hit-extra)/n;
+  if(hit===n && extra===0 && good>=n*0.75) stars=3; else if(sc>=0.85) stars=2; else if(sc>=0.6) stars=1;
+  let tip='';
+  if(diffs.length>=4){ const m=diffs.slice().sort((a,b)=>a-b)[Math.floor(diffs.length/2)];
+    if(m>0.045) tip='Du warst meistens etwas <b>zu spät</b>.'; else if(m<-0.045) tip='Du warst meistens etwas <b>zu früh</b>.'; }
+  const unit=kind==='mic'?'Silben':'Noten', what=kind==='mic'?'gesprochen/geklatscht':'geklopft';
+  const missed=n-hit;
+  const msg = stars===3?'Super, genau im Takt! 🎉': stars===2?'Sehr gut, fast alles getroffen!': stars===1?'Gut! Übe die rot markierten Stellen noch einmal.':'Noch nicht ganz. Zuerst langsamer und mit ▶ Anhören üben.';
+  $('rResult').innerHTML=`<div class="stars">${stars?'⭐'.repeat(stars):'💪'}</div>
+    <div><b>${msg}</b></div>
+    <div>${hit} von ${n} ${unit} zur richtigen Zeit${missed?`, ${missed} verpasst oder nicht gehört`:''}${extra?`, ${extra}× zu viel ${what}`:''}. ${tip}</div>
+    <div class="legend"><i style="background:var(--good)"></i>genau <i style="background:var(--ok)"></i>knapp <i style="background:var(--bad)"></i>verpasst
+      <i style="background:var(--accent2)"></i>${kind==='mic'?'erkannte Silben/Klatscher (▲), Lautstärke (Linie)':'deine Klopfer (▲)'}</div>
+    ${extraInfo?`<div class="legend">${extraInfo}</div>`:''}`;
+  if(stars===3) confetti();
+  if(R.idx>=0 && stars>0){ const st=store.get(); st.sheet=st.sheet||{}; if((st.sheet[R.idx]||0)<stars){ st.sheet[R.idx]=stars; store.set(st); } drawRead(); }
+}
+
+/* ---------- Hören & Aufschreiben ---------- */
+const D={lvl:'easy',i:0,score:0,target:null,ans:[null,null,null,null],cur:0,checked:false,firstTry:true,N:10};
+document.querySelectorAll('[data-lvl]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-lvl]').forEach(x=>x.classList.toggle('sel',x===b)); D.lvl=b.dataset.lvl; newRound();
+}));
+function paletteCodes(){ return D.lvl==='easy'?['T','S','D','F']:['T','S','D','E','G','F']; }
+function drawPalette(){
+  $('palette').innerHTML=paletteCodes().map(c=>`<button data-c="${c}">${renderSVG([c],{mini:true,syl:false,prefix:'p'+c})}<b>${EL[c].name}</b></button>`).join('');
+}
+$('palette').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||D.checked) return;
+  D.ans[D.cur]=b.dataset.c;
+  const nxt=D.ans.findIndex((a,i)=>a===null && i>D.cur); const any=D.ans.indexOf(null);
+  D.cur = nxt>=0?nxt:(any>=0?any:Math.min(3,D.cur+1));
+  drawDict();
+});
+$('dDel').addEventListener('click',()=>{
+  if(D.checked) return;
+  if(D.ans[D.cur]!==null){ D.ans[D.cur]=null; }
+  else { let i=D.cur-1; while(i>=0 && D.ans[i]===null) i--; if(i>=0){ D.ans[i]=null; D.cur=i; } }
+  drawDict();
+});
+$('dNot').addEventListener('click',e=>{
+  const r=e.target.closest('[data-slot]'); if(!r||D.checked) return; D.cur=+r.dataset.slot; drawDict();
+});
+function newRound(){ D.i=0; D.score=0; $('dEnd').hidden=true; $('dGame').hidden=false; drawPalette(); newTask(); }
+function newTask(){
+  let t; do{ t=randBar(D.lvl==='easy'?SET_EASY:SET_ALL); }while(D.target && t.join('')===D.target.join(''));
+  D.target=t; D.ans=[null,null,null,null]; D.cur=0; D.checked=false; D.firstTry=true;
+  $('dFeedback').innerHTML=''; $('dNext').hidden=true; $('dCheck').hidden=false; drawDict();
+}
+function drawDict(marks){
+  $('dProg').textContent=`Aufgabe ${D.i+1} / ${D.N}`; $('dScore').textContent=`⭐ ${D.score}`;
+  $('dNot').innerHTML=`<div id="dwrap">${renderSVG(D.ans,{prefix:'d',cursor:D.checked?-1:D.cur,clickSlots:!D.checked,beatMarks:marks})}</div>`;
+  const full=D.ans.every(a=>a!==null);
+  $('dCheck').disabled=!full; $('dMine').disabled=!full;
+}
+$('dPlay').addEventListener('click',()=>play(D.target,{bpm:+$('dTempo').value,pulse:$('dPulse').checked,prefix:'none'}));
+$('dMine').addEventListener('click',()=>play(D.ans,{bpm:+$('dTempo').value,pulse:$('dPulse').checked,prefix:'d'}));
+$('dCheck').addEventListener('click',()=>{
+  stopAll();
+  const marks=D.ans.map((a,i)=>a===D.target[i]?'right':'wrong');
+  const allOk=marks.every(m=>m==='right');
+  if(allOk){
+    D.checked=true; if(D.firstTry) D.score++;
+    drawDict(marks);
+    $('dFeedback').innerHTML=`<b style="color:var(--good)">Richtig! ${D.firstTry?'⭐':''}</b> ${D.target.map(c=>EL[c].name).join(' · ')}`;
+    $('dCheck').hidden=true; $('dNext').hidden=false;
+  } else if(D.firstTry){
+    D.firstTry=false; drawDict(marks);
+    $('dFeedback').innerHTML=`<b style="color:var(--bad)">Noch nicht ganz.</b> Die rot markierten Schläge stimmen nicht. Hör nochmals zu und korrigiere.`;
+  } else {
+    D.checked=true; drawDict(marks);
+    $('dFeedback').innerHTML=`<b>Die Lösung:</b><div id="solwrap">${renderSVG(D.target,{prefix:'sol'})}</div>
+      <button class="blue small" id="solPlay">▶ Lösung anhören</button>`;
+    $('solPlay').addEventListener('click',()=>play(D.target,{bpm:+$('dTempo').value,pulse:$('dPulse').checked,prefix:'sol'}));
+    $('dCheck').hidden=true; $('dNext').hidden=false;
+  }
+});
+$('dNext').addEventListener('click',()=>{
+  stopAll(); D.i++;
+  if(D.i>=D.N){
+    $('dGame').hidden=true; const e=$('dEnd'); e.hidden=false;
+    const st=D.score>=9?3:D.score>=7?2:D.score>=4?1:0;
+    e.innerHTML=`<h2 class="sec">Runde fertig!</h2><div class="stars">${st?'⭐'.repeat(st):'💪'}</div>
+      <p class="result">${D.score} von ${D.N} Takten beim ersten Versuch richtig.</p><button class="primary" id="again">Nochmals</button>`;
+    $('again').addEventListener('click',newRound);
+    if(st>=2) confetti();
+  } else newTask();
+});
+
+/* ---------- Taktsprache: Stimme ---------- */
+const SYLS=['Ta','te','ga','ge','Sa'];
+let SYNTH=null, synthP=null; const OWN={};
+function ensureSynth(){
+  if(SYNTH) return Promise.resolve();
+  if(synthP) return synthP;
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const sr=ac().sampleRate;
+  synthP=Promise.all(SYLS.map(name=>{
+    const len=Math.round(sr*0.24), c=new OAC(1,len,sr);
+    renderSyl(c,name);
+    return new Promise(res=>{ const pr=c.startRendering(); if(pr&&pr.then) pr.then(res); else c.oncomplete=e=>res(e.renderedBuffer); })
+      .then(buf=>{ normalize(buf.getChannelData(0),0.9); return [name,buf]; });
+  })).then(list=>{ SYNTH={}; list.forEach(([n,b])=>SYNTH[n]=b); });
+  return synthP;
+}
+function normalize(d,peak){ let m=0; for(let i=0;i<d.length;i++) m=Math.max(m,Math.abs(d[i])); if(m>0) for(let i=0;i<d.length;i++) d[i]*=peak/m; }
+/* sehr einfache Sprachsynthese: Verschlusslaut/Zischlaut + Vokal aus Formanten */
+function renderSyl(c,name){
+  const sr=c.sampleRate, cons=name[0].toLowerCase(), vow=name[1];
+  const nb=c.createBuffer(1,Math.round(sr*0.12),sr), nd=nb.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+  const out=c.createGain(); out.connect(c.destination);
+  // Konsonant
+  const ns=c.createBufferSource(); ns.buffer=nb; const nf=c.createBiquadFilter(), ng=c.createGain();
+  let vt;
+  if(cons==='t'){ nf.type='highpass'; nf.frequency.value=3200; ng.gain.setValueAtTime(0,0); ng.gain.linearRampToValueAtTime(0.9,0.002); ng.gain.exponentialRampToValueAtTime(0.001,0.018); vt=0.016; }
+  else if(cons==='g'){ nf.type='bandpass'; nf.frequency.value=1700; nf.Q.value=1.5; ng.gain.setValueAtTime(0,0); ng.gain.linearRampToValueAtTime(0.7,0.002); ng.gain.exponentialRampToValueAtTime(0.001,0.016); vt=0.012; }
+  else { nf.type='highpass'; nf.frequency.value=4200; ng.gain.setValueAtTime(0,0); ng.gain.linearRampToValueAtTime(0.45,0.015); ng.gain.setValueAtTime(0.45,0.07); ng.gain.exponentialRampToValueAtTime(0.001,0.1); vt=0.085; }
+  ns.connect(nf).connect(ng).connect(out); ns.start(0);
+  // Vokal (a bzw. e)
+  const acc=name==='Ta';
+  const o=c.createOscillator(); o.type='sawtooth';
+  const f0=acc?235:215; o.frequency.setValueAtTime(f0,vt); o.frequency.linearRampToValueAtTime(f0*0.84,vt+0.14);
+  const F=vow==='a'?[[780,1,5],[1250,0.7,7],[2600,0.22,9]]:[[480,1,5],[1900,0.55,9],[2700,0.22,10]];
+  const venv=c.createGain(); venv.gain.setValueAtTime(0,0); venv.gain.setValueAtTime(0.0001,vt);
+  venv.gain.linearRampToValueAtTime(name==='Sa'?0.55:1,vt+0.018); venv.gain.setValueAtTime(name==='Sa'?0.55:1,vt+0.06);
+  venv.gain.exponentialRampToValueAtTime(0.001,vt+0.15);
+  F.forEach(([fq,amp,q])=>{ const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=fq; bp.Q.value=q; const g=c.createGain(); g.gain.value=amp*3; o.connect(bp).connect(g).connect(venv); });
+  venv.connect(out); o.start(vt); o.stop(vt+0.16);
+}
+function sylBuf(name){
+  if($('rOwn') && $('rOwn').checked && OWN[name]) return OWN[name];
+  return SYNTH?SYNTH[name]:null;
+}
+function speak(syl,t,s16,isRest){
+  const name=SYLS.includes(syl)?syl:'Ta', buf=sylBuf(name); if(!buf) return;
+  const c=ac(), src=c.createBufferSource(), g=c.createGain(); src.buffer=buf;
+  const vol=isRest?0.35:1, len=Math.min(buf.duration,s16*0.95);
+  g.gain.setValueAtTime(vol,t); g.gain.setValueAtTime(vol,t+Math.max(0.01,len-0.025)); g.gain.linearRampToValueAtTime(0.0001,t+len);
+  src.connect(g).connect(c.destination); src.start(t); src.stop(t+len+0.01); nodes.push(src);
+}
+
+/* ---------- Mikrofon ---------- */
+const MIC={ready:null, collect:false, frames:[]};
+function micInit(){
+  if(MIC.ready) return MIC.ready;
+  MIC.ready=(async()=>{
+    const c=ac();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('nomic');
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(c.state!=='running') await c.resume();
+    const src=c.createMediaStreamSource(stream), sink=c.createGain(); sink.gain.value=0; sink.connect(c.destination);
+    let node=null;
+    if(c.audioWorklet && window.AudioWorkletNode){
+      try{
+        const code=`class R extends AudioWorkletProcessor{process(i){const ch=i[0]&&i[0][0];if(ch){const d=new Float32Array(ch);this.port.postMessage({t:currentTime,d},[d.buffer]);}return true;}}registerProcessor('rec-blocks',R);`;
+        const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
+        await c.audioWorklet.addModule(url);
+        node=new AudioWorkletNode(c,'rec-blocks');
+        node.port.onmessage=e=>{ if(MIC.collect) MIC.frames.push(e.data); };
+      }catch(err){ node=null; }
+    }
+    if(!node){
+      node=c.createScriptProcessor(512,1,1);
+      node.onaudioprocess=e=>{ if(MIC.collect) MIC.frames.push({t:e.playbackTime||c.currentTime,d:new Float32Array(e.inputBuffer.getChannelData(0))}); };
+    }
+    src.connect(node); node.connect(sink);
+    MIC.node=node; MIC.stream=stream; MIC.sr=c.sampleRate;
+  })();
+  MIC.ready.catch(()=>{ MIC.ready=null; });
+  return MIC.ready;
+}
+/* Lautstärke-Hüllkurve in ~3-ms-Schritten */
+function envelope(frames){
+  const env=[];
+  frames.forEach(f=>{ const d=f.d, n=d.length, step=Math.max(64,Math.min(n,128)), dt=1/MIC.sr;
+    for(let a=0;a<n;a+=step){ let s=0,b=Math.min(n,a+step); for(let i=a;i<b;i++) s+=d[i]*d[i]; env.push({t:f.t+a*dt, db:10*Math.log10(s/(b-a)+1e-12)}); } });
+  for(let i=1;i<env.length-1;i++) env[i].sm=(env[i-1].db+env[i].db+env[i+1].db)/3;
+  if(env.length){ env[0].sm=env[0].db; env[env.length-1].sm=env[env.length-1].db; }
+  return env;
+}
+function detectOnsets(env,s16){
+  if(env.length<10) return {on:[],floor:-100,top:-20};
+  const sorted=env.map(e=>e.sm).sort((a,b)=>a-b);
+  const floor=sorted[Math.floor(sorted.length*0.15)], top=sorted[Math.floor(sorted.length*0.995)];
+  const dt=env[1].t-env[0].t, look=Math.max(3,Math.round(0.035/dt)), minGap=Math.max(0.07,0.42*s16);
+  const thr=Math.max(floor+14, top-30);
+  const on=[]; let last=-1e9;
+  for(let i=look;i<env.length;i++){
+    let mn=Infinity; for(let j=i-look;j<i;j++) if(env[j].sm<mn) mn=env[j].sm;
+    if(env[i].sm-mn>=9 && env[i].sm>thr && env[i].t-last>=minGap){
+      let k=i; while(k>i-look && env[k-1].sm>mn+4) k--;
+      on.push(env[k].t); last=env[i].t;
+    }
+  }
+  return {on,floor,top};
+}
+$('rMic').addEventListener('click',async()=>{
+  stopAll(); R.armed=false; $('pad').classList.remove('armed');
+  const st=$('micStatus');
+  st.innerHTML='Mikrofon wird gestartet …';
+  try{ await micInit(); }catch(err){
+    st.innerHTML='Das Mikrofon konnte nicht gestartet werden. Bitte den Zugriff auf das Mikrofon erlauben (in Safari: «aA» links in der Adresszeile → Website-Einstellungen → Mikrofon). Sonst mit 👆 Klopfen üben.';
+    return;
+  }
+  R.marks=null; R.taps=null; R.curve=null; $('rResult').innerHTML=''; drawRead();
+  st.innerHTML='🎤 <b>Hört zu …</b> Nach dem Einzählen sprechen und klatschen.';
+  MIC.frames=[]; MIC.collect=true;
+  const bpm=+$('rTempo').value;
+  const sess=play(R.seq,{bpm,pulse:false,sound:false,prefix:'r',onEnd:()=>{
+    setTimeout(()=>{ MIC.collect=false; if(R.session!==sess) return; st.innerHTML=''; analyzeMic(sess); },450);
+  }});
+  R.session=sess;
+});
+function analyzeMic(sess){
+  const s16=sess.beat/4;
+  const env=envelope(MIC.frames.filter(f=>f.t>sess.t0-4*sess.beat-0.3));
+  const det=detectOnsets(env,s16);
+  // Verzögerung (Lautsprecher → Mikrofon) mit den vier Einzähl-Klicks messen
+  const clicks=[0,1,2,3].map(i=>sess.t0-(4-i)*sess.beat), diffs=[];
+  clicks.forEach(c=>{ const o=det.on.find(t=>t>=c-0.01 && t<=c+0.3); if(o!==undefined) diffs.push(o-c); });
+  let off, calib='';
+  diffs.sort((a,b)=>a-b);
+  if(diffs.length>=2 && diffs[diffs.length-1]-diffs[0]<0.05){ off=diffs[Math.floor(diffs.length/2)]; calib=`Verzögerung über die Einzähl-Klicks gemessen: ${Math.round(off*1000)} ms`; }
+  else { off=(AC.outputLatency||AC.baseLatency||0.01)+0.025; calib=`Einzähl-Klicks nicht gehört, Verzögerung geschätzt: ${Math.round(off*1000)} ms`; }
+  const times=det.on.map(t=>t-off).filter(t=>t>sess.t0-0.45*sess.beat);
+  const span=Math.max(1,det.top-det.floor);
+  R.curve=env.filter((e,i)=>i%2===0).map(e=>[(e.t-off-sess.t0)/s16, Math.max(0,Math.min(1,(e.sm-det.floor)/span))])
+           .filter(([p])=>p>-2 && p<R.seq.length*4+2);
+  if(det.top-det.floor<15){
+    R.taps=[]; drawRead();
+    $('rResult').innerHTML='<b>Ich habe fast nichts gehört.</b> Bitte lauter sprechen und klatschen und prüfen, ob das Mikrofon erlaubt ist.';
+    return;
+  }
+  evaluate(sess,times,'mic',calib);
+}
+
+/* ---------- eigene Stimme aufnehmen ---------- */
+function bufToB64(buf){ const d=buf.getChannelData(0), i16=new Int16Array(d.length); for(let i=0;i<d.length;i++) i16[i]=Math.max(-32767,Math.min(32767,d[i]*32767));
+  let s=''; const u8=new Uint8Array(i16.buffer); for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); }
+function b64ToBuf(b64,sr){ const bin=atob(b64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  const i16=new Int16Array(u8.buffer), buf=ac().createBuffer(1,i16.length,sr), d=buf.getChannelData(0); for(let i=0;i<i16.length;i++) d[i]=i16[i]/32767; return buf; }
+function loadOwn(){
+  const v=store.get().voice; if(!v) return;
+  try{ Object.keys(v.syl||{}).forEach(n=>OWN[n]=b64ToBuf(v.syl[n],v.sr)); }catch(e){}
+}
+function drawRec(){
+  $('recBtns').innerHTML=SYLS.map(n=>`<div class="recItem"><button class="small rec" data-rec="${n}">● ${n}</button>
+     <button class="small" data-recplay="${n}" ${OWN[n]?'':'disabled'}>▶</button><span>${OWN[n]?'✓':''}</span></div>`).join('');
+  $('ownTog').hidden=!Object.keys(OWN).length;
+}
+$('recBtns').addEventListener('click',async e=>{
+  const pb=e.target.closest('[data-recplay]');
+  if(pb){ const b=OWN[pb.dataset.recplay]; if(b){ const c=ac(), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(); } return; }
+  const rb=e.target.closest('[data-rec]'); if(!rb) return;
+  const name=rb.dataset.rec;
+  try{ await micInit(); }catch(err){ $('recMsg').textContent='Mikrofon nicht erlaubt.'; return; }
+  stopAll();
+  rb.classList.add('live'); rb.textContent='🔴 jetzt sprechen'; $('recMsg').textContent='';
+  MIC.frames=[]; MIC.collect=true;
+  await new Promise(r=>setTimeout(r,1100));
+  MIC.collect=false; rb.classList.remove('live'); rb.textContent='● '+name;
+  const tot=MIC.frames.reduce((a,f)=>a+f.d.length,0), all=new Float32Array(tot); let p=0; MIC.frames.forEach(f=>{all.set(f.d,p); p+=f.d.length;});
+  const sr=MIC.sr, win=Math.round(sr*0.005), rms=[];
+  for(let a=0;a+win<=all.length;a+=win){ let s=0; for(let i=a;i<a+win;i++) s+=all[i]*all[i]; rms.push(Math.sqrt(s/win)); }
+  const sorted=[...rms].sort((a,b)=>a-b), floor=sorted[Math.floor(sorted.length*0.2)]||0, peak=sorted[sorted.length-1]||0;
+  const idx=rms.findIndex(v=>v>Math.max(floor*8,peak*0.12,0.004));
+  if(idx<0||peak<0.01){ $('recMsg').textContent='Nichts gehört – bitte nochmals und etwas lauter.'; return; }
+  const start=Math.max(0,idx*win-Math.round(sr*0.008)), len=Math.min(Math.round(sr*0.26),all.length-start);
+  const buf=ac().createBuffer(1,len,sr), d=buf.getChannelData(0); d.set(all.subarray(start,start+len));
+  const fi=Math.round(sr*0.003), fo=Math.round(sr*0.05);
+  for(let i=0;i<fi;i++) d[i]*=i/fi; for(let i=0;i<fo;i++) d[len-1-i]*=i/fo;
+  normalize(d,0.9); OWN[name]=buf;
+  const st=store.get(); st.voice=st.voice&&st.voice.sr===sr?st.voice:{sr,syl:{}}; st.voice.syl[name]=bufToB64(buf); store.set(st);
+  drawRec(); const c=ac(), s=c.createBufferSource(); s.buffer=buf; s.connect(c.destination); s.start();
+});
+$('recClear').addEventListener('click',()=>{ SYLS.forEach(n=>delete OWN[n]); const st=store.get(); delete st.voice; store.set(st); drawRec(); });
+$('recBox').addEventListener('toggle',()=>{ if($('recBox').open){ ac(); drawRec(); } });
+try{ if(store.get().voice){ loadOwn(); } }catch(e){}
+setTimeout(()=>{ try{ drawRec(); }catch(e){} },0);
+
+/* ---------- Bausteine ---------- */
+function drawEls(){
+  $('elList').innerHTML=Object.keys(EL).map(c=>`<div class="el"><div id="e${c}wrap">${renderSVG([c,c,c,c],{prefix:'e'+c})}</div>
+    <h3>${EL[c].name}</h3><p>${EL_INFO[c]}</p><button class="blue small" data-play="${c}">▶ Anhören</button></div>`).join('');
+}
+$('elList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-play]'); if(!b) return; const c=b.dataset.play;
+  await ensureSynth();
+  play([c,c,c,c],{bpm:70,pulse:true,prefix:'e'+c,sound:'both'});
+});
+</script>
+</body>
+</html>
